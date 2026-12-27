@@ -1673,6 +1673,13 @@
           "state": "open",
           "url": "https://github.com/Solizardking/crust-svm/pull/15",
           "author": "1032311094"
+        },
+        {
+          "number": 22,
+          "title": "Cross-platform reproduction & leanchecker audit (0.25 SOL)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/22",
+          "author": "arogee88"
         }
       ]
     },
@@ -1742,6 +1749,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/crust-svm/pull/17",
           "author": "TANGJIE-0212"
+        },
+        {
+          "number": 21,
+          "title": "New real-world .crust program with proved ensures & LiteSVM replay (0.25",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/21",
+          "author": "arogee88"
         }
       ]
     },
