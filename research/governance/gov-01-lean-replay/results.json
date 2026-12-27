@@ -1,0 +1,74 @@
+{
+  "slot": "GOV-01",
+  "issue": 822,
+  "source_repo": "Solizardking/percolator-crust",
+  "source_pr": 41,
+  "source_pin": "b52ebca693586ebba8f1c7ddb6f96cde0b59176f",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "source_sha256": {
+    "Governance.lean": "35a0458538a1c00762b6b141ce6e737b3bf3de92da8f49ac9487da9ccd50c764",
+    "Review.lean": "5d6650ee97a2a3e54375901dd6d15fe7fd4d38e0ffa8257715c2c10548628f6a"
+  },
+  "hashes_match_published": true,
+  "theorems": {
+    "yesCount_bounded": [],
+    "ready_requires_endorsement": [
+      "propext"
+    ],
+    "ready_requires_review_window": [
+      "propext"
+    ],
+    "withdrawn_not_ready": [
+      "propext"
+    ],
+    "single_yes_not_endorsed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ready_iff_display": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "examples_checked": {
+    "Governance.lean": 6,
+    "Review.lean": 2
+  },
+  "lean_eval": [
+    162,
+    14,
+    true
+  ],
+  "governance_exit": 0,
+  "review_exit": 0,
+  "leanchecker_exit": 0,
+  "mutation_threshold_3": "rejected (decide proved reviewReady sample 10 = true is false)",
+  "oracle": {
+    "cases": 162,
+    "negative_controls": {
+      "ignore_review_window_ready": 21,
+      "ignore_withdrawn_ready": 28,
+      "threshold_3_ready": 2
+    },
+    "pairwise_oracle_agrees_all": true,
+    "ready": 14,
+    "status_distribution": {
+      "pendingEndorsement": 60,
+      "pendingReviewWindow": 7,
+      "readyForHumanReview": 14,
+      "withdrawn": 81
+    },
+    "status_equivalence_agrees_all": true
+  },
+  "differences_from_published_claims": [],
+  "boundary_review": {
+    "separation_clear": true,
+    "gaps": [
+      "stale docs.squads.so deep link redirects to docs home; current https://docs.squads.xyz/security/best-practices.md",
+      "spending-limit exception to threshold approval not mentioned",
+      "delayed execution is an optional time lock, not inherent; approve+execute can combine stages"
+    ]
+  },
+  "replayed_on": "2026-12-27",
+  "disclosure": "AI-assisted work with human review"
+}
