@@ -44,11 +44,20 @@ no code path with Route A. Supported promises are checked exhaustively over
 cap 0..16 × total 0..20 × delta 0..20 (7,497 cases) plus boundary cases at
 cap = 1000.
 
+**Scope clarification (maintainer review, 2026-12-28):** the per-promise
+counts in the table below (968 / 3,213 / 2,224) count only cases inside the
+exhaustive small domain above; they **exclude** the six extra cap = 1000
+boundary cases, which are checked separately and are not included in those
+counts. The checker executes the two Python **reference models** (Routes A
+and B); it does **not** compile or execute the `bounded_ledger.crust`
+artifact itself, so this delivery provides no evidence about the `.crust`
+artifact's compiled behaviour — that remains an unsupported claim (PL14-P6).
+
 | ID | Promise | Scope | Claimed | Evidence | Verdict |
 |---|---|---|---:|---:|---|
-| PL14-P1 | `add_bounded(total, delta) <= cap` whenever `within_cap(total, delta, cap)` | Fictional example, exhaustive domain + cap=1000 boundaries (968 guarded cases) | 2 | 2 | **Supported** |
-| PL14-P2 | `remaining(cap, total) + total == cap` whenever `total <= cap` | Same domain (3,213 cases) | 2 | 2 | **Supported** |
-| PL14-P3 | `within_cap` is false when `delta` exceeds headroom `cap - total` | Same domain, negative direction (2,224 cases) | 2 | 2 | **Supported** |
+| PL14-P1 | `add_bounded(total, delta) <= cap` whenever `within_cap(total, delta, cap)` | Fictional example, exhaustive small domain only (968 guarded cases; cap=1000 boundaries excluded from count) | 2 | 2 | **Supported** |
+| PL14-P2 | `remaining(cap, total) + total == cap` whenever `total <= cap` | Same exhaustive small domain only (3,213 cases; boundaries excluded) | 2 | 2 | **Supported** |
+| PL14-P3 | `within_cap` is false when `delta` exceeds headroom `cap - total` | Same exhaustive small domain only, negative direction (2,224 cases; boundaries excluded) | 2 | 2 | **Supported** |
 | PL14-P4 | Safe for all u64 inputs, including trap/overflow semantics | All u64 | 3 | 2 | **Unsupported** — no proof produced; bounded domain only |
 | PL14-P5 | Equivalent to a deployed protocol or deployed code | Deployed systems | 4 | 0 | **Unsupported** — fictional example, nothing deployed |
 | PL14-P6 | Overflow impossible in compiled bytes | Compiled artifact | 3 | 1 | **Unsupported** — source pinned, no compiled artifact examined |
