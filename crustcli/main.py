@@ -1222,7 +1222,7 @@ def main(argv=None) -> int:
     )
     p.add_argument("--out", type=Path)
     p.add_argument("--list-targets", action="store_true",
-                   help="list the 14 native sBPF targets and accepted source shapes")
+                   help="list the 15 native sBPF targets and accepted source shapes")
     p.add_argument("--json", action="store_true", help="JSON output for --list-targets")
     p.add_argument("--network", choices=["devnet", "mainnet", "both"], default="both",
                    help="compile-time target for the sbpf-program kernel: emit only that network's "
