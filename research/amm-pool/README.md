@@ -6,6 +6,17 @@ A constant-product pool for Solana as a small Rust program, and the page that tr
 
 The other AMM programs of this repository (`examples/amm`, `benchmarks/amm-arena`) keep two numbers and move no tokens. This one moves them. It is written in Rust, because Crust cannot call the token program yet. The proofs of the other programs say nothing about this one.
 
+## On Devnet since 2026-12-30
+
+| | |
+|---|---|
+| Program | [`86LfvsGXLBti1bwoscppZg2Nn4CfPTGvZPbuNgepxTC3`](https://explorer.solana.com/address/86LfvsGXLBti1bwoscppZg2Nn4CfPTGvZPbuNgepxTC3?cluster=devnet), `7553956ddc93d4280e35f20d1c60c5b5e6b8b48e6ea35a3355bc9605ae02ab23` |
+| Who can replace it | the project owner's wallet, [`EVDV9jkJx3E7U2vfsZkKdYjKv7TFBZGUv7ekZQdjnJCe`](https://explorer.solana.com/address/EVDV9jkJx3E7U2vfsZkKdYjKv7TFBZGUv7ekZQdjnJCe?cluster=devnet) |
+| Pool | [`DMDx5S4b76G1kM461VU6Gti9gPtfrTvBsmpTHXTMuBtX`](https://explorer.solana.com/address/DMDx5S4b76G1kM461VU6Gti9gPtfrTvBsmpTHXTMuBtX?cluster=devnet), first filled with 100,000 tSOL and 6,000,000 tUSD |
+| Tokens | tSOL [`7E3cmmvCHfi63xTBFRkr276U7bUCG7WWVig3e9tPHyTq`](https://explorer.solana.com/address/7E3cmmvCHfi63xTBFRkr276U7bUCG7WWVig3e9tPHyTq?cluster=devnet), tUSD [`3Tvmc4nXrPq1nZ8MdAADLMKpHgVt9ECdogi8dP5wiZQM`](https://explorer.solana.com/address/3Tvmc4nXrPq1nZ8MdAADLMKpHgVt9ECdogi8dP5wiZQM?cluster=devnet). Anybody can mint them, so the price means nothing |
+
+The page made these with a throwaway wallet: test tokens [4Hkz5zfj…](https://explorer.solana.com/tx/4Hkz5zfjCtDMXQjSjt2Jb61k63apJ7mSANppSNw8odpC5zbKcJUr7bVXqCMcsa5uXAfFQCPwev6RxfgbD1xAXcBz?cluster=devnet), swap [3hqL8qfW…](https://explorer.solana.com/tx/3hqL8qfWUqnEKH6e7Kmv3YgVfWVy4LsAS6sMp3uBY8Cky4nRcgmCqffiFbdi3AVzbAZ5BNdBSGkWAc2SpGcMiS8d?cluster=devnet) (quoted and paid 299.08509), swap back [2kh7J2Gw…](https://explorer.solana.com/tx/2kh7J2Gw2Wib2Fbbtj2RR28dmsqX3vYVVEc568kwt742opbRFwFMvRXrh1vEE7iVjsLMq1m2maMmuH1Bq7neB6NS?cluster=devnet), add [4yRvKqCn…](https://explorer.solana.com/tx/4yRvKqCnpp9hBCQPbEXY97fsUYaxC7LmmfQjfyo4b3Ey8bhfQpoX5yUoGRaLzsUPN3gCqjEAJdirN3z8RLoR4tnq?cluster=devnet), remove [46Myb3VV…](https://explorer.solana.com/tx/46Myb3VVsGBHHNdi8p22mgvsc1crC7KjvRFfSMbSh7Lgd9KY7cdBNgG8E5ZrxYefcbGzh2saSXAiXpVLaxeGK2SR?cluster=devnet).
+
 ## Rules
 
 All numbers are whole, in the smallest unit of a token. Every division rounds in favour of the pool.
@@ -50,7 +61,7 @@ sha256sum target/deploy/crust_pool.so                                    # 75539
 cd .. && pip install -r requirements.txt && python -m unittest test_pool
 ```
 
-`setup.py` puts it on a node on this machine or, with `--devnet`, on Devnet: program, two test tokens, one filled pool. It refuses mainnet. It writes the public addresses that the page reads from `site/amm-pool.json`. As long as that file has no network, the page says that there is no pool yet.
+`setup.py` puts it on a node on this machine or, with `--devnet`, on Devnet: program, two test tokens, one filled pool. It refuses mainnet. It writes the public addresses that the page reads from `site/amm-pool.json`.
 
 ## The page
 

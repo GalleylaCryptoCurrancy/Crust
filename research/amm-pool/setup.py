@@ -78,7 +78,7 @@ def deploy(link, args, program):
         if not upload.exists():
             upload.touch(0o600)
             upload.write_text(json.dumps(list(bytes(Keypair()))))
-        subprocess.run([args.solana, "program", "deploy", str(ELF), "--url", args.url, "--keypair", str(args.payer), "--program-id", str(args.program), "--buffer", str(upload), "--max-len", str(len(want) + 1_024), "--commitment", "confirmed"], check=True)
+        subprocess.run([args.solana, "program", "deploy", str(ELF), "--url", args.url, "--keypair", str(args.payer), "--program-id", str(args.program), "--buffer", str(upload), "--max-len", str(len(want) + 1_024), "--use-rpc", "--commitment", "confirmed"], check=True)
     found = deployed(link, program)
     if found[45:45 + len(want)] != want or any(found[45 + len(want):]):
         raise SystemExit("another program is deployed there")
