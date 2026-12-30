@@ -1917,6 +1917,16 @@
       "title": "Crust × Metaplex: Developer onboarding"
     },
     {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1243",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PERF-REMATCH-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Round 4.20 independent Finance competitor replay"
+    },
+    {
       "contributor": "Mamco1ntrg",
       "issue_url": "https://github.com/Solizardking/Crust/issues/759",
       "references": [
@@ -3062,5 +3072,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-30T16:31:49Z"
+  "snapshot": "2026-12-30T17:23:55Z"
 }
