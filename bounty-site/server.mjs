@@ -189,26 +189,38 @@ export function createBoard(opts = {}) {
 
 // Slots on another repository carry "issue_repo" (and optionally "issue_url"); their GitHub
 // metadata lives under "<issue_repo>#<number>" in ledger.issues.
+const ISSUE_URL_RE = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/\d+$/;
 function slotRepo(slot, ledger) {
-  return slot.issue_repo || ledger.repo || "Solizardking/Crust";
+  if (slot.issue_repo) return slot.issue_repo;
+  if (typeof slot.issue_url === "string") {
+    const m = ISSUE_URL_RE.exec(slot.issue_url);
+    if (m) return m[1];
+  }
+  return ledger.repo || "Solizardking/Crust";
 }
 function slotIssueKey(slot, ledger) {
   const repo = slotRepo(slot, ledger);
   return repo.toLowerCase() === (ledger.repo || "Solizardking/Crust").toLowerCase() ? String(slot.issue) : repo + "#" + slot.issue;
 }
 function slotIssueUrl(slot, ledger) {
-  if (typeof slot.issue_url === "string" && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/.test(slot.issue_url)) return slot.issue_url;
+  if (typeof slot.issue_url === "string" && ISSUE_URL_RE.test(slot.issue_url)) return slot.issue_url;
   return "https://github.com/" + slotRepo(slot, ledger) + "/issues/" + slot.issue;
 }
 
 function slotView(slot, ledger) {
+  const defaultRepo = ledger.repo || "Solizardking/Crust";
+  const repo = slotRepo(slot, ledger);
   const issue = (ledger.issues || {})[slotIssueKey(slot, ledger)] || null;
-  return {
+  const view = {
     ...slot,
     issue_url: slotIssueUrl(slot, ledger),
     receipt_url: slot.status === "paid" && slot.tx_signature ? "https://solscan.io/tx/" + slot.tx_signature : null,
     github: issue,
   };
+  if (!view.issue_repo && repo.toLowerCase() !== defaultRepo.toLowerCase()) {
+    view.issue_repo = repo;
+  }
+  return view;
 }
 
 function securityHeaders(res) {
