@@ -7,7 +7,7 @@ Live board: **[https://bounty.crust.trade](https://bounty.crust.trade)** · Payo
 **Payout schedule**
 
 - **Original Dec 30 / Dec 31 commitments preserved:** the **22 accepted slots with a `2026-12-30` payout date (5.50 SOL equivalent)** and the **2 accepted slots with a `2026-12-31` payout date (0.50 SOL equivalent)** keep their original payout commitments and are settled on their original schedule. A slot's payout date is its `payout_due` when recorded, otherwise its deadline; each slot keeps its own deadline.
-- **Universal claim portal ([https://crust.trade/claim](https://crust.trade/claim)):** opens for all remaining accepted bounties (`2027-01-06` cohort and newer; currently 120 accepted) only when explicitly opened by the owner. Progress toward the milestone of **100 accepted slots** (currently **144 / 100**). Accepted work remains accepted until claimed. No payout addresses are collected in public GitHub comments or DMs.
+- **Universal claim portal ([https://crust.trade/claim](https://crust.trade/claim)):** opens for all remaining accepted bounties (`2027-01-06` cohort and newer; currently 121 accepted) only when explicitly opened by the owner. Progress toward the milestone of **100 accepted slots** (currently **145 / 100**). Accepted work remains accepted until claimed. No payout addresses are collected in public GitHub comments or DMs.
 
 ⭐ **Star and fork [Solizardking/Crust](https://github.com/Solizardking/Crust) to support Crust.** The [claim page](https://bounty.crust.trade/claim) enforces the original eligibility terms of each slot. New bounties must disclose any requirements before activation.
 
@@ -19,8 +19,8 @@ Last GitHub sync: 2026-12-26T04:45:27Z
 | --- | ---: | ---: |
 | **Total pool** | 211 | **52.75 SOL** |
 | Available to earn (open, unclaimed) | 10 | 2.50 SOL |
-| Claimed / active (in progress or awaiting review) | 57 | 14.25 SOL |
-| Accepted, awaiting payout | 144 | 36.00 SOL |
+| Claimed / active (in progress or awaiting review) | 56 | 14.00 SOL |
+| Accepted, awaiting payout | 145 | 36.25 SOL |
 | Paid out | 0 | 0.00 SOL |
 
 Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. 52.75 SOL is still committed and unpaid.
@@ -31,6 +31,7 @@ Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. 52.7
 | --- | --- | --- | --- | --- | --- | --- |
 | `crust-svm-2` | [crust-svm#4](https://github.com/Solizardking/crust-svm/issues/4) | Round 2: TCB audit of CrustSVM/Core.lean & CrustSVM/Frontend/Elab.lean | [@devtino2605](https://github.com/devtino2605) | 0.25 SOL (or USDC equivalent) | 🔵 Accepted · payout pending<br><sub>accepted · awaiting payout address</sub> | — |
 | `crust-svm-3` | [crust-svm#5](https://github.com/Solizardking/crust-svm/issues/5) | Round 2: new real-world .crust program with proved ensures & LiteSVM replay | [@TANGJIE-0212](https://github.com/TANGJIE-0212) | 0.25 SOL (or USDC equivalent) | 🔵 Accepted · payout pending<br><sub>accepted · awaiting payout address</sub> | — |
+| `SVM-EVIDENCE-01` | [#25](https://github.com/Solizardking/crust-svm/issues/25) | Crust-SVM: independent receipt identity and proof evidence review | [@chenyiheng162-byte](https://github.com/chenyiheng162-byte) | 0.25 SOL | 🔵 Accepted · payout pending<br><sub>accepted · awaiting payout address</sub> | — |
 | `crust-108-t1` | [#108](https://github.com/Solizardking/Crust/issues/108) | Tier 1: admission.crust refines OrderAdmission.lean (checked u64) | [@creasylol](https://github.com/creasylol) | 0.25 SOL (or USDC equivalent) | 🔵 Accepted · payout pending<br><sub>accepted · awaiting payout address</sub> | — |
 | `crust-108-t3` | [#108](https://github.com/Solizardking/Crust/issues/108) | Tier 3: adapter abstraction proof (OrderAdmission.lean) | [@kevkaseeker-source](https://github.com/kevkaseeker-source) | 0.25 SOL (or USDC equivalent) | 🔵 Accepted · payout pending<br><sub>accepted · awaiting payout address</sub> | — |
 | `crust-235-1` | [#235](https://github.com/Solizardking/Crust/issues/235) | Raydium quote benchmark: independent replay (PR #239) | [@kevkaseeker-source](https://github.com/kevkaseeker-source) (@KEBNH123) | 0.25 SOL (or USDC equivalent) | 🔵 Accepted · payout pending<br><sub>accepted · awaiting payout address</sub> | — |
@@ -176,7 +177,6 @@ Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. 52.7
 | `crust-svm-1` | [crust-svm#3](https://github.com/Solizardking/crust-svm/issues/3) | Round 2: cross-platform reproduction & leanchecker audit | [@1032311094](https://github.com/1032311094) | 0.25 SOL (or USDC equivalent) | 🟡 Active<br><sub>activated · PR pending</sub> | — |
 | `crust-svm-4` | [crust-svm#6](https://github.com/Solizardking/crust-svm/issues/6) | Round 2: adversarial fuzzing, ELF/spec mutation suite & CU/size benchmark | [@zxc583700871](https://github.com/zxc583700871) | 0.25 SOL (or USDC equivalent) | 🟡 Active<br><sub>activated · PR pending</sub> | — |
 | `crust-svm-5` | [crust-svm#7](https://github.com/Solizardking/crust-svm/issues/7) | Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) | [@armigv](https://github.com/armigv) | 0.25 SOL (or USDC equivalent) | 🟡 Active<br><sub>activated · PR pending</sub> | — |
-| `SVM-EVIDENCE-01` | [#25](https://github.com/Solizardking/crust-svm/issues/25) | Crust-SVM: independent receipt identity and proof evidence review | [@chenyiheng162-byte](https://github.com/chenyiheng162-byte) | 0.25 SOL | 🟡 Active<br><sub>activated · PR pending</sub> | — |
 | `crust-305-1` | [#305](https://github.com/Solizardking/Crust/issues/305) | Rootbit × Crust: rootbit-abi-1 ABI 1.0 positive conformance fixture | [@rumangsanya](https://github.com/rumangsanya) | 0.25 SOL (or USDC equivalent) | 🟡 Active<br><sub>activated · PR pending</sub> | — |
 | `crust-305-3` | [#305](https://github.com/Solizardking/Crust/issues/305) | Rootbit × Crust: vault runtime parity in LiteSVM via Crust-generated clients | [@aaa264](https://github.com/aaa264) | 0.25 SOL (or USDC equivalent) | 🟡 Active<br><sub>activated · PR pending</sub> | — |
 | `BTC-CLARITY-R01` | [#348](https://github.com/Solizardking/Crust/issues/348) | Bitcoin policy and Clarity counter: independent reproduction | [@SimonIsAG](https://github.com/SimonIsAG) | 0.25 SOL (or USDC equivalent) | 🟡 Active<br><sub>activated · PR pending</sub> | — |
@@ -415,7 +415,7 @@ Linked PRs are pull requests that GitHub shows as cross-referenced from the issu
 
 ## Slot notes
 
-- `SVM-EVIDENCE-01` (#25): Owner-approved new 0.25 SOL commitment, not escrowed or paid. Explicit activation required; star/fork both repos, one active slot, no duplicate award, DCO and AI disclosure, independent review. Official claims portal only; offline benign research, no live targets, deployment or signing. First applicant activated after owner approval; both repositories present, stars self-attested; no other active assignment.
+- `SVM-EVIDENCE-01` (#25): Owner-approved new 0.25 SOL commitment, not escrowed or paid. Explicit activation required; star/fork both repos, one active slot, no duplicate award, DCO and AI disclosure, independent review. Official claims portal only; offline benign research, no live targets, deployment or signing. First applicant activated after owner approval; both repositories present, stars self-attested; no other active assignment. Owner approved scoped documentary acceptance after independent review of exact head 76466f7efab9ef5379b6ccfbf4fe9fe8663abfe5: 4/4 archived CI artifacts and 24/24 source/artifact checksums; 2480-byte ELF/Core/IDL/vector files byte-identical across four builds; 6/6 inventory tests and 6/6 benign mutation controls independently passed. DCO and AI disclosure verified; 11/14 obligations reconciled across two pins, with three additional signer clauses. Kernel and LiteSVM results are contributor-hosted evidence, not independently re-executed. No payment, deployment or wider security claim.
 - `crust-108-t1` (#108): Accepted: PR #279 merged into clawd/private-perps-dark-proof-pilot (merge commit bea6307759f89814364505fdd364a5df3afe28b4). Verified locally with Lean 4.36.0 (leanchecker, leanchecker --fresh and leanchecker-paranoid passed; 18 theorems, standard axioms only), replay.py (768 matched), admission_replay.py (8,345 steps, 6/6 negative controls rejected), and a 319,600-case differential check against compiler/interp.py (100% match). Submit address at bounty.crust.trade/claim.
 - `crust-108-t3` (#108): Accepted: PR #289 merged into clawd/private-perps-dark-proof-pilot (merge commit 138635aa165c6e350269c092db3ea09df0f65067). Verified locally with Lean 4.36.0 (leanchecker passed; 5 theorems, standard axioms only), and adapter_check.py (107,520/107,520 checks passed, 4/4 negative controls rejected). Submit address at bounty.crust.trade/claim.
 - `crust-235-1` (#235): Raydium replay (PR #239); also landed PRs #246-#249. Awaiting payout address via the automated claim form at https://crust.trade/claim (no DMs).
