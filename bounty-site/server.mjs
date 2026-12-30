@@ -4,6 +4,8 @@ import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createClaims } from "./claims.mjs";
 import { listContributors, renderBoardSvg } from "./contributors.mjs";
@@ -226,6 +228,24 @@ function sendJson(req, res, code, body, extra = {}) {
   res.end(req.method === "HEAD" ? undefined : text);
 }
 
+// The public board list is large and most reloads get the same one: compress it, and answer 304 to a reader who has it.
+// Only for public data without anything from the request in it.
+async function sendPublicJson(req, res, body) {
+  const text = JSON.stringify(body) + "\n";
+  const etag = 'W/"' + createHash("sha1").update(text).digest("hex") + '"';
+  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache", ETag: etag, Vary: "Accept-Encoding" };
+  const known = String(req.headers["if-none-match"] || "").split(",").map((tag) => tag.trim());
+  if (known.includes(etag)) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
+  const zipped = /\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))/i.test(String(req.headers["accept-encoding"] || ""));
+  const data = zipped ? await promisify(gzip)(text) : Buffer.from(text);
+  if (zipped) headers["Content-Encoding"] = "gzip";
+  res.writeHead(200, { ...headers, "Content-Length": data.length });
+  res.end(req.method === "HEAD" ? undefined : data);
+}
+
 function sendSvg(req, res, code, svg, extra = {}) {
   const etag = '"' + createHash("sha1").update(svg).digest("hex") + '"';
   res.writeHead(code, { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "no-cache", ETag: etag, ...extra });
@@ -374,7 +394,7 @@ export function createServer(opts = {}) {
         let slots = ledger.slots;
         if (status) slots = slots.filter((s) => s.status === status);
         if (issue) slots = slots.filter((s) => String(s.issue) === issue);
-        return sendJson(req, res, 200, {
+        return await sendPublicJson(req, res, {
           repo: ledger.repo,
           ...claimsCutover(ledger.slots, claims.open, claims.universalOwnerOpen),
           site: ledger.site,
