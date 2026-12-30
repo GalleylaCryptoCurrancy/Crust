@@ -1,0 +1,47 @@
+{
+  "schema": "crust/amm-preview-evidence/v1",
+  "status": "author_reported_local_draft",
+  "as_of": "2026-12-30",
+  "deployed": false,
+  "independent_review": false,
+  "baseline": {
+    "nolog": 95.5,
+    "logged": 295.5,
+    "bytes": 3288
+  },
+  "candidate": {
+    "nolog": 67.5,
+    "logged": 267.5,
+    "bytes": 4080
+  },
+  "linked": {
+    "calls": 500,
+    "private_market_calls": 12
+  },
+  "proof": {
+    "checked": 79,
+    "total": 96
+  },
+  "sources": [
+    {
+      "label": "Published frozen baseline",
+      "url": "https://github.com/Solizardking/Crust/blob/d03be5ccc471da7c0149c392cf87e4b7e533d8f5/benchmarks/amm-arena/results/lanes/crust_optimized.json",
+      "sha256": "e81e5f54e5d59a5071af710afb09aaf13fcda35bf44820e1e26909302a416f4d"
+    },
+    {
+      "label": "Candidate frozen receipt",
+      "url": "https://github.com/Solizardking/Crust/blob/4212cf3fc7e748c8502b67a126bdadfdae776685/benchmarks/amm-arena/fast/results/litesvm-0.18.4.json",
+      "sha256": "31420f4022b63d563e659dd6505bc40594764c2dacc0a8bdd4948d6b51553f4d"
+    },
+    {
+      "label": "Three-runtime linked receipt",
+      "url": "https://github.com/Solizardking/Crust/blob/c2275ee141ee0ea633840be76cd88945611f238b/research/linked-receipt/receipt.json",
+      "sha256": "422f38fafd1287e8c04f04009fc61e6b425fda232515e12087bba408619dac3a"
+    },
+    {
+      "label": "Candidate proof and limitations",
+      "url": "https://github.com/Solizardking/Crust/blob/4212cf3fc7e748c8502b67a126bdadfdae776685/benchmarks/amm-arena/fast/README.md",
+      "sha256": "8b4055f093e78523505afb94fd921d4116743b1a6e9e0943fe3acb36c7108215"
+    }
+  ]
+}

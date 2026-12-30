@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>Crust AMM | Proof-first liquidity research</title>
+<meta name="description" content="Explore Crust AMM compute benchmarks, exact integer swap models and bounded proof evidence. Research preview; no real funds.">
+<link rel="icon" href="/brand/favicon.svg"><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/amm.css">
+<script src="/amm.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="https://crust.trade" class="brand"><img src="/brand/crust-logomark.svg" alt="" width="32" height="32"> CRUST <span>AMM</span></a><nav aria-label="Main"><a href="#swap">Sandbox</a><a href="#evidence">Evidence</a><a href="https://benchmarks.crust.trade">Benchmarks ↗</a></nav><span class="badge">RESEARCH PREVIEW</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">PROOF-FIRST LIQUIDITY ENGINE / 01</p><h1>Less compute.<br><em>More evidence.</em></h1><p class="intro">Explore the new Crust AMM candidate, inspect reproducible receipts, and experiment with exact integer swap arithmetic.</p><div class="links"><a class="button" href="#swap">Try the sandbox ↓</a><a class="quiet" href="#evidence">Inspect the evidence ↗</a></div></div><div class="heroMetric"><p>FROZEN ARENA · NON-LOG SWAP CU</p><div class="number"><del id="baseline-nolog">—</del><span>→</span><strong id="candidate-nolog">—</strong></div><div id="bars" class="bars"><div></div><div></div></div><p id="saving">Loading pinned receipt…</p><p class="muted" id="logged">The comparison excludes two logging syscalls; it is not total transaction CU.</p></div></section>
+<div class="notice"><span class="dot"></span><div><strong>Local research only</strong><br>Neither the faster candidate nor this sandbox connects to a deployed market. No wallet, signing, RPC, token holdings or real trades. Devnet/mainnet gate: not qualified.</div></div>
+<section class="grid" id="swap" aria-labelledby="swap-title">
+<article class="panel swap"><div class="cap"><h2 id="swap-title">Integer swap sandbox</h2><span class="badge">SIMULATION</span></div><p>Fictional virtual reserves. Values are raw integer units, not dollars or token balances. The 0.3% fee uses the Arena specification's exact integer rounding.</p>
+<form id="quote-form">
+<label for="rx">Reserve X</label><input id="rx" value="1000000000000" inputmode="numeric" maxlength="20" required pattern="[0-9]{1,20}">
+<label for="ry">Reserve Y</label><input id="ry" value="5000000000000" inputmode="numeric" maxlength="20" required pattern="[0-9]{1,20}">
+<label for="direction">Direction</label><select id="direction"><option value="1">X → Y</option><option value="2">Y → X</option></select>
+<label for="amount">Input amount</label><input id="amount" value="1000000" inputmode="numeric" maxlength="20" required pattern="[0-9]{1,20}">
+<label for="minout">Minimum output</label><input id="minout" value="0" inputmode="numeric" maxlength="20" required pattern="[0-9]{1,20}">
+<div class="actions"><button type="submit">Simulate quote</button><button type="button" id="reset">Reset fixture</button></div>
+</form></article>
+<article class="panel result"><div class="cap"><h2>Simulation receipt</h2><span class="badge" id="status">NOT RUN</span></div><div class="quote" aria-live="polite"><p>EXPECTED OUTPUT</p><strong id="output">—</strong><p id="message">Run a local integer-model quote to view the result.</p></div><dl><div><dt>Fee (raw units)</dt><dd id="fee">—</dd></div><div><dt>Post-state X</dt><dd id="postx">—</dd></div><div><dt>Post-state Y</dt><dd id="posty">—</dd></div><div><dt>State changed</dt><dd id="changed">—</dd></div></dl><p class="muted">Browser BigInt reference model, not execution of a compiled Solana program. No CU estimate is produced for your input. A refused call leaves the fictional pool unchanged.</p><button type="button" id="copy" disabled>Copy model receipt</button></article>
+</section>
+<section id="evidence"><div class="sectionhead"><div><p class="eyebrow">REPRODUCIBLE RESEARCH</p><h2>Ask for the proofs.</h2></div><span class="badge" id="evidence-status">LOADING SNAPSHOT</span></div><p class="muted">Pinned author-reported draft results, not live telemetry or an independent proof. All source revisions and hashes are listed below; updated evidence requires a reviewed new snapshot.</p><div class="cards">
+<article class="panel"><p>REFERENCE EXECUTION</p><strong id="calls">—</strong><h3>Calls across 3 runtimes</h3><p>Agave 4.5.2 bank, Crust CV-17 bank and LiteSVM. Local recorded fixtures.</p></article>
+<article class="panel"><p>LEAN PATH COVERAGE</p><strong id="paths">—</strong><h3>Scoped paths checked</h3><p>17 uncovered paths are tested, not proved. Parser, compiler and runtime trust boundaries remain.</p></article>
+<article class="panel"><p>COMPILED BYTES</p><strong id="size">—</strong><h3>Candidate ELF</h3><p>Size increased from 3,288 B; some large pools see no gain and some refusals cost more.</p></article></div>
+<div class="panel provenance"><h3>Evidence provenance</h3><p id="snapshot">Snapshot unavailable until the pinned data loads.</p><div id="sources"></div><p class="muted">The linked receipt also contains 12 recorded private market calls. It does not authenticate a live oracle or public network state.</p></div></section>
+<section class="next"><div><p class="eyebrow">NEXT GATE</p><h2>From model to market.</h2><p>Independent replay, complete path qualification, economic and custody review, then an explicitly approved devnet deployment with verified program identity and live source freshness.</p></div><a class="button secondary" href="https://github.com/Solizardking/Crust/pull/1258">Inspect the candidate on GitHub ↗</a></section>
+</main><footer><span>ONE CLAW. ONE STACK. ONE SOLANA.</span><a href="https://github.com/Solizardking/Crust">Open source ↗</a></footer>
+</body></html>

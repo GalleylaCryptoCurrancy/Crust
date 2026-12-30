@@ -482,7 +482,7 @@ class LocalHandler(BaseHTTPRequestHandler):
         site = self._site()
         if site == "landing" and path in site_app.ROUTES_POST:
             return self._site_post(path)
-        if site in ("install", "benchmarks") or (site in ("landing", "mcp") and path != "/mcp"):
+        if site in ("install", "benchmarks", "amm") or (site in ("landing", "mcp") and path != "/mcp"):
             return self.json(404, {"error": "Unknown route."})
         is_webhook = path == "/api/github/webhook"
         is_hub = path in hub.POST_ROUTES
