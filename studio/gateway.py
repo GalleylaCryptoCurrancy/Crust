@@ -22,7 +22,7 @@ RESEARCH_HOSTS = frozenset({"research.crust.trade"})
 MCP_HOSTS = frozenset({"mcp.crust.trade"})
 LANDING_HOSTS = frozenset({"crust.trade", "www.crust.trade"})
 AMM_HOSTS = frozenset({"amm.crust.trade"})
-AMM_FILES = frozenset({"/amm.html", "/amm.js", "/amm.css", "/amm-evidence.json", "/tokens.css", "/brand/favicon.svg", "/brand/crust-logo.svg", "/brand/crust-logomark.svg", "/fonts/inter.woff2", "/fonts/jetbrains-mono.woff2"})
+AMM_FILES = frozenset({"/amm-swap.html", "/amm-swap.js", "/amm-swap.css", "/amm-chain.js", "/amm-pool.json", "/amm.html", "/amm.js", "/amm.css", "/amm-evidence.json", "/tokens.css", "/brand/favicon.svg", "/brand/crust-logo.svg", "/brand/crust-logomark.svg", "/fonts/inter.woff2", "/fonts/jetbrains-mono.woff2"})
 BENCHMARK_HOSTS = frozenset({"benchmarks.crust.trade"})
 INSTALL_HOSTS = frozenset({"install.crust.trade"})
 SITES = ("studio", "landing", "benchmarks", "install", "mcp", "research", "amm")
@@ -108,6 +108,8 @@ def _csp(path: str) -> str:
         connect += " https://api.github.com https://raw.githubusercontent.com"
     if path in HALL_OF_FAME_PAGES:
         connect += " https://bounty.crust.trade"
+    if path == "/amm-swap.html":
+        connect += " https://api.devnet.solana.com"                           # the visitor's browser reads the pool and sends what their wallet signed
     img = "'self' data: https://avatars.githubusercontent.com" if path in HALL_OF_FAME_PAGES else "'self' data:"
     frame = "frame-src https://*.e2b.app https://*.e2b.dev; " if path == "/terminal.html" else ""
     return (f"default-src 'none'; {frame}script-src {script}; style-src 'self' 'unsafe-inline'; "
@@ -141,7 +143,7 @@ def _byte_range(header: str, size: int):
 def respond(site: str, path: str, etag: str | None = None, range_header: str | None = None):
     """Return (status, body, headers) for a GET on the website or installer host."""
     if site == "amm":
-        path = "/amm.html" if path == "/" else path
+        path = {"/": "/amm-swap.html", "/research": "/amm.html"}.get(path, path)
         if path not in AMM_FILES:
             return 404, b"Not found.\n", [("Content-Type", TYPES[".txt"]),
                                                 ("Cache-Control", "no-store"),
