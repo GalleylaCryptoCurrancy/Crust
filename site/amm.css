@@ -69,7 +69,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--purple),var(--gre
 .bar-row{display:grid;grid-template-columns:84px 1fr 58px;align-items:center;gap:10px;font:500 12px/1 var(--mono);color:var(--muted)}
 .bar-track{height:8px;background:var(--raised);border-radius:var(--radius-pill);overflow:hidden;border:1px solid var(--line)}
 .bar-fill{height:100%;border-radius:var(--radius-pill)}
-.bar-fill.base{background:var(--line-strong);width:100%}
+.bar-fill.base{background:var(--line-strong);width:0%}
 .bar-fill.cand{background:var(--purple);width:0%;transition:width .3s ease}
 .metric-saving{margin:0;font:600 14px/1.4 var(--mono);color:var(--lav)}
 .metric-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}

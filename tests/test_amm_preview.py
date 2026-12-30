@@ -1,9 +1,11 @@
 import copy
+import hashlib
 import importlib.util
 import json
 import random
 import subprocess
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,6 +102,18 @@ class AmmPreviewTests(unittest.TestCase):
         self.assertEqual((committed["baseline"]["nolog"], committed["candidate"]["nolog"]), (95.5, 67.5))
         self.assertEqual(committed["proof"]["total"] - committed["proof"]["checked"], 17)
 
+        gen.validate_browser_pin((ROOT / "site/amm-evidence.json").read_bytes())
+        # Canonical manifest re-hashing is NOT sufficient to replace the raw pin.
+        repinned = copy.deepcopy(committed)
+        repinned["linked"]["calls"] = 999
+        del repinned["manifest_sha256"]
+        repinned["manifest_sha256"] = hashlib.sha256(
+            json.dumps(repinned, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        gen.validate_payload(repinned)
+        with self.assertRaises(ValueError):
+            gen.validate_browser_pin(gen.render_json(repinned).encode())
+
         # Negative generator validation cases
         bad_extra = copy.deepcopy(committed)
         bad_extra["unexpected_key"] = True
@@ -127,6 +141,18 @@ class AmmPreviewTests(unittest.TestCase):
         c = copy.deepcopy(valid); c["sources"][0]["sha256"] = "not-a-hash"; bad_cases.append(("bad_sha", c))
         c = copy.deepcopy(valid); c["manifest_sha256"] = "short"; bad_cases.append(("bad_manifest", c))
 
+        c = copy.deepcopy(valid); c["competitors"][2]["nolog"] = -1; bad_cases.append(("negative_competitor", c))
+        c = copy.deepcopy(valid); c["proof"]["uncovered"] = 16; bad_cases.append(("wrong_uncovered", c))
+        c = copy.deepcopy(valid); c["gates"][-1]["state"] = "local_passed"; bad_cases.append(("mainnet_passed", c))
+        c = copy.deepcopy(valid); c["runtime_lanes"][-1]["status"] = "local_checked"; bad_cases.append(("oracle_passed", c))
+        c = copy.deepcopy(valid); c["linked"]["calls"] = -1; bad_cases.append(("negative_calls", c))
+        c = copy.deepcopy(valid); c["linked"]["calls"] = "500"; bad_cases.append(("string_calls", c))
+        c = copy.deepcopy(valid); c["linked"]["receipt_sha256"] = "0" * 64; bad_cases.append(("wrong_receipt", c))
+        c = copy.deepcopy(valid); c["candidate"]["secret"] = True; bad_cases.append(("unknown_nested_key", c))
+        c = copy.deepcopy(valid); c["compiler_lane"]["candidate_ms"] = 0; bad_cases.append(("zero_compile_time", c))
+        c = copy.deepcopy(valid); c["candidate"]["bytes"] = 1.1; bad_cases.append(("fractional_size", c))
+        c = copy.deepcopy(valid); c["competitors"][0]["bytes"] = 1; bad_cases.append(("mismatched_summary", c))
+
         program = (
             'const fs=require("node:fs"), {validateEvidence}=require("./site/amm.js");'
             'const {valid, bad}=JSON.parse(fs.readFileSync(0,"utf8"));'
@@ -147,3 +173,120 @@ class AmmPreviewTests(unittest.TestCase):
         )
         out = json.loads(run.stdout)
         self.assertEqual(out["passedBad"], [])
+
+
+    def test_pinned_source_reader_refuses_absent_or_changed_objects(self):
+        data = gen.build_payload()
+        with patch.object(gen.subprocess, "check_output", side_effect=subprocess.CalledProcessError(128, "git")):
+            with self.assertRaisesRegex(ValueError, "Missing pinned source"):
+                gen.verify_pinned_sources(data)
+        with patch.object(gen.subprocess, "check_output", return_value=b"wrong bytes"):
+            with self.assertRaisesRegex(ValueError, "Pinned source digest mismatch"):
+                gen.verify_pinned_sources(data)
+
+    def test_browser_raw_bytes_and_rendering_fail_closed(self):
+        # Execute the same asynchronous pipeline the page uses. The DOM double
+        # deliberately contains stale data so a failing second load cannot leave
+        # the first load's metrics, proof badge, gate rows or links visible.
+        program = r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const crypto = require("node:crypto");
+const { populateEvidence } = require("./site/amm.js");
+const good = fs.readFileSync("site/amm-evidence.json");
+const original = JSON.parse(good);
+const clone = () => structuredClone(original);
+function fakeEl() {
+  return { textContent: "", className: "", style: {width: ""}, children: [],
+    append(...xs) { this.children.push(...xs); },
+    replaceChildren(...xs) { this.children = xs; } };
+}
+const nodes = new Map();
+const by = id => {
+  if (!nodes.has(id)) nodes.set(id, fakeEl());
+  return nodes.get(id);
+};
+const doc = { createElement: fakeEl };
+function response(bytes, ok = true) {
+  return async (url, opts) => {
+    assert.equal(url, "/amm-evidence.json");
+    assert.equal(opts.cache, "no-store");
+    assert.equal(opts.credentials, "omit");
+    assert.equal(opts.redirect, "error");
+    return {ok, arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)};
+  };
+}
+const encoded = d => Buffer.from(JSON.stringify(d, null, 2) + "\n");
+const canonical = d => {
+  if (Array.isArray(d)) return "[" + d.map(canonical).join(",") + "]";
+  if (d && typeof d === "object") return "{" + Object.keys(d).sort().map(k => JSON.stringify(k)+":"+canonical(d[k])).join(",") + "}";
+  return JSON.stringify(d);
+};
+function rehash(d) {
+  // Python and JS differ in integer-vs-float formatting; first construct the
+  // digest in the original generator via Python in the separate generator test.
+  // This test models an attacker changing the self-reported digest as well.
+  delete d.manifest_sha256;
+  d.manifest_sha256 = crypto.createHash("sha256").update(canonical(d)).digest("hex");
+  return d;
+}
+const invalid = [];
+for (const change of [
+  d => d.linked.calls = 1234, d => d.competitors[2].nolog = -5,
+  d => d.proof.uncovered = 0, d => d.gates[5].state = "local_passed",
+  d => d.runtime_lanes[3].status = "local_checked", d => d.manifest_sha256 = "0".repeat(64),
+  d => d.sources[0].sha256 = "a".repeat(64), d => d.baseline.logged = 1,
+  d => d.proof.checked = 96, d => d.candidate.elf_sha256 = "b".repeat(64),
+]) {
+  const d = clone(); change(d); invalid.push(response(encoded(d)));
+}
+const forged = clone(); forged.linked.calls = 501; invalid.push(response(encoded(rehash(forged))));
+invalid.push(
+  response(Buffer.concat([good, Buffer.from(" ")])),
+  response(Buffer.from("not JSON")),
+  response(Buffer.alloc(65537)),
+  response(good, false),
+  async () => { throw Error("fetch failed"); },
+);
+(async () => {
+  for (const failure of invalid) {
+    assert.equal(await populateEvidence(by, doc, response(good), crypto.webcrypto), true);
+    assert.equal(by("candidate-nolog").textContent, "67.50");
+    assert.equal(by("proof-chip").textContent, "79 / 96 PATHS");
+    assert.equal(by("bench-rows").children.length, 6);
+    assert.equal(await populateEvidence(by, doc, failure, crypto.webcrypto), false);
+    assert.equal(by("evidence-status").textContent, "EVIDENCE UNAVAILABLE");
+    for (const id of ["baseline-nolog", "candidate-nolog", "bar-base-val", "bar-cand-val",
+      "logged", "paths", "calls", "paths-note", "bench-scope", "comp-base", "comp-cand", "comp-note",
+      "proof-summary", "proof-checked", "proof-uncovered", "proof-breakdown", "proof-boundary"]) {
+      assert.equal(by(id).textContent, "—", id);
+    }
+    for (const id of ["bench-rows", "tradeoffs-list", "sources", "runtime-lanes", "gates-rows"]) {
+      assert.equal(by(id).children.length, 0, id);
+    }
+    for (const id of ["bar-base-fill", "bar-cand-fill"]) assert.equal(by(id).style.width, "0%");
+    assert.equal(by("proof-chip").className, "chip bad");
+    assert.match(by("saving").textContent, /no fallback values shown/);
+  }
+  assert.equal(await populateEvidence(by, doc, response(good), {}), false);
+  assert.equal(by("evidence-status").textContent, "EVIDENCE UNAVAILABLE");
+  // Simulate a render failure after hero values have been written.
+  assert.equal(await populateEvidence(by, {createElement() { throw Error("render failed"); }},
+    response(good), crypto.webcrypto), false);
+  assert.equal(by("candidate-nolog").textContent, "—");
+  assert.equal(by("proof-chip").textContent, "EVIDENCE UNAVAILABLE");
+  console.log(JSON.stringify({invalid: invalid.length + 2}));
+})().catch(err => { console.error(err); process.exitCode = 1; });
+"""
+        run = subprocess.run(["node", "-e", program], cwd=ROOT, text=True, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), {"invalid": 18})
+
+    def test_initial_html_has_no_unverified_proof_or_benchmark_values(self):
+        html = (ROOT / "site/amm.html").read_text(encoding="utf-8")
+        self.assertIn('id="proof-chip">LOADING…', html)
+        self.assertIn('id="paths-note">Loading pinned proof scope…', html)
+        self.assertNotIn('>79 / 96 PATHS<', html)
+        self.assertNotIn('>17 wide-div', html)
+        self.assertIn('.bar-fill.base{background:var(--line-strong);width:0%}',
+                      (ROOT / "site/amm.css").read_text(encoding="utf-8"))

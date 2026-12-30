@@ -49,46 +49,164 @@ function quote(x, y, tag, a, minimum) {
   };
 }
 
+// This is the SHA-256 of the exact reviewed UTF-8 JSON file (including whitespace).
+// The generator does not update this trust anchor. A different snapshot requires
+// explicit source review and a coordinated change to the JSON and this pin.
+// It is an integrity check against mismatched/tampered data, not a signature;
+// the browser still trusts the delivered application code.
+const EXPECTED_EVIDENCE_SHA256 = "b550fe99e8386af6b3e952446da0b0b2aecb5080150841e10bc6f08851ef2f25";
+const COMMIT_RE = /^[a-f0-9]{40}$/;
+const requireEvidence = (ok, detail) => {
+  if (!ok) throw Error("Invalid evidence: " + detail);
+};
+const textEvidence = v => typeof v === "string" && v.trim().length > 0;
+const count = (v, minimum = 0) => Number.isSafeInteger(v) && v >= minimum;
+const positive = v => typeof v === "number" && Number.isFinite(v) && v > 0;
+const hash = v => typeof v === "string" && SHA256_RE.test(v);
+const commit = v => typeof v === "string" && COMMIT_RE.test(v);
+
+function exactKeys(value, keys, name) {
+  requireEvidence(value !== null && typeof value === "object" && !Array.isArray(value), name);
+  const actual = Object.keys(value).sort();
+  const expected = keys.slice().sort();
+  requireEvidence(actual.length === expected.length && actual.every((k, i) => k === expected[i]), name + " keys");
+}
+
 function validateEvidence(d) {
-  if (!d || typeof d !== "object") throw Error("Evidence payload is not an object.");
-  if (d.schema !== "crust/amm-preview-evidence/v1") throw Error("Unexpected evidence schema.");
-  if (d.status !== "author_reported_local_draft") throw Error("Unexpected evidence status.");
-  if (d.deployed !== false || d.independent_review !== false || d.devnet_qualified !== false || d.mainnet_ready !== false) {
-    throw Error("Evidence flags must stay false for unreviewed local draft.");
+  exactKeys(d, [
+    "schema", "status", "as_of", "deployed", "independent_review", "devnet_qualified", "mainnet_ready",
+    "baseline", "candidate", "competitors", "tradeoffs", "linked", "proof", "runtime_lanes",
+    "compiler_lane", "gates", "sources", "manifest_sha256",
+  ], "top-level");
+  requireEvidence(d.schema === "crust/amm-preview-evidence/v1", "schema");
+  requireEvidence(d.status === "author_reported_local_draft", "status");
+  requireEvidence(typeof d.as_of === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.as_of), "date");
+  requireEvidence([d.deployed, d.independent_review, d.devnet_qualified, d.mainnet_ready].every(v => v === false), "preview flags");
+
+  const measureKeys = ["label", "commit", "elf_sha256", "nolog", "logged", "init_cu", "bytes", "runtime"];
+  for (const [name, measure, extraKeys] of [
+    ["baseline", d.baseline, []],
+    ["candidate", d.candidate, ["randomized_solders_029", "agave_vs_crust_bank_matches"]],
+  ]) {
+    exactKeys(measure, measureKeys.concat(extraKeys), name);
+    requireEvidence(textEvidence(measure.label) && textEvidence(measure.runtime) && commit(measure.commit) && hash(measure.elf_sha256), name + " provenance");
+    requireEvidence(positive(measure.nolog) && positive(measure.logged) &&
+      Math.abs(measure.logged - measure.nolog - 200) < 1e-8 &&
+      count(measure.init_cu, 1) && count(measure.bytes, 1), name + " measures");
   }
-  if (!d.baseline || !d.candidate || !d.linked || !d.proof || !Array.isArray(d.sources) || d.sources.length === 0) {
-    throw Error("Missing required evidence sections.");
+  requireEvidence(d.candidate.nolog <= d.baseline.nolog && count(d.candidate.randomized_solders_029, 1) &&
+    count(d.candidate.agave_vs_crust_bank_matches, 1), "candidate bounds");
+
+  requireEvidence(Array.isArray(d.competitors) && d.competitors.length === 6, "competitors");
+  const names = new Set();
+  for (const row of d.competitors) {
+    exactKeys(row, ["name", "nolog", "logged", "bytes", "abi_note"], "competitor");
+    requireEvidence(textEvidence(row.name) && !names.has(row.name) && textEvidence(row.abi_note) &&
+      positive(row.nolog) && positive(row.logged) && row.logged >= row.nolog && count(row.bytes, 1), "competitor measures");
+    names.add(row.name);
   }
-  const nums = [
-    d.baseline.nolog, d.baseline.logged, d.baseline.bytes,
-    d.candidate.nolog, d.candidate.logged, d.candidate.bytes,
-    d.linked.calls, d.proof.checked, d.proof.total,
-  ];
-  if (!nums.every(v => typeof v === "number" && Number.isFinite(v))) {
-    throw Error("Non-finite evidence number.");
+  for (const [row, measure] of [[d.competitors[0], d.candidate], [d.competitors[1], d.baseline]]) {
+    requireEvidence(["nolog", "logged", "bytes"].every(k => row[k] === measure[k]), "competitor summary mismatch");
   }
-  if (d.baseline.nolog <= 0 || d.candidate.nolog < 0 || d.candidate.nolog > d.baseline.nolog) {
-    throw Error("Invalid CU bounds.");
+  requireEvidence(Array.isArray(d.tradeoffs) && d.tradeoffs.length === 5 && d.tradeoffs.every(textEvidence), "tradeoffs");
+
+  exactKeys(d.linked, ["pr", "commit", "calls", "private_market_calls", "stale_price_limit_seconds",
+    "runtimes", "receipt_sha256", "canonical_identity", "altered_receipts_refused", "local_lean_check"], "linked");
+  requireEvidence(count(d.linked.pr, 1) && commit(d.linked.commit) && hash(d.linked.receipt_sha256) &&
+    hash(d.linked.canonical_identity) && textEvidence(d.linked.local_lean_check) &&
+    [d.linked.calls, d.linked.private_market_calls, d.linked.stale_price_limit_seconds, d.linked.altered_receipts_refused]
+      .every(v => count(v, 1)), "linked provenance and counts");
+  requireEvidence(Array.isArray(d.linked.runtimes) &&
+    d.linked.runtimes.length === 3 &&
+    d.linked.runtimes.every((v, i) => v === ["agave-4.5.2", "crust-cv17", "litesvm-solders-0.29.0"][i]), "linked runtimes");
+
+  exactKeys(d.proof, ["toolchain", "checked", "total", "uncovered", "uncovered_breakdown",
+    "mutants_rejected_by_theorems", "mutants_total", "trust_boundary"], "proof");
+  requireEvidence(textEvidence(d.proof.toolchain) && textEvidence(d.proof.uncovered_breakdown) &&
+    textEvidence(d.proof.trust_boundary) && count(d.proof.checked) && count(d.proof.total, 1) &&
+    count(d.proof.uncovered) && d.proof.checked + d.proof.uncovered === d.proof.total &&
+    count(d.proof.mutants_rejected_by_theorems) && count(d.proof.mutants_total, 1) &&
+    d.proof.mutants_rejected_by_theorems <= d.proof.mutants_total, "proof counts");
+
+  const laneStates = new Map([["arena-litesvm", "author_draft"], ["linked-receipt", "local_checked"],
+    ["cv17-replay", "author_draft"], ["percolator-m27", "no_go"]]);
+  requireEvidence(Array.isArray(d.runtime_lanes) && d.runtime_lanes.length === laneStates.size, "runtime lanes");
+  for (const lane of d.runtime_lanes) {
+    exactKeys(lane, ["id", "title", "scope", "status", "summary"], "runtime lane");
+    requireEvidence(laneStates.has(lane.id) && lane.status === laneStates.get(lane.id) &&
+      [lane.title, lane.scope, lane.summary].every(textEvidence), "runtime lane state");
+    laneStates.delete(lane.id);
   }
-  if (d.proof.checked < 0 || d.proof.total <= 0 || d.proof.checked > d.proof.total) {
-    throw Error("Invalid proof path bounds.");
+  exactKeys(d.compiler_lane, ["pr", "commit", "baseline_ms", "candidate_ms", "note"], "compiler lane");
+  requireEvidence(count(d.compiler_lane.pr, 1) && typeof d.compiler_lane.commit === "string" &&
+    /^[a-f0-9]{10,40}$/.test(d.compiler_lane.commit) && positive(d.compiler_lane.baseline_ms) &&
+    positive(d.compiler_lane.candidate_ms) && textEvidence(d.compiler_lane.note), "compiler lane measures");
+
+  const states = ["local_passed", "local_passed", "pending", "pending", "not_qualified", "no_go"];
+  requireEvidence(Array.isArray(d.gates) && d.gates.length === states.length, "qualification gates");
+  for (const [i, gate] of d.gates.entries()) {
+    exactKeys(gate, ["name", "state"], "gate");
+    requireEvidence(textEvidence(gate.name) && gate.state === states[i], "qualification gate state");
   }
-  if (typeof d.manifest_sha256 !== "string" || !SHA256_RE.test(d.manifest_sha256)) {
-    throw Error("Invalid manifest SHA-256.");
+  requireEvidence(Array.isArray(d.sources) && d.sources.length === 4 && hash(d.manifest_sha256), "sources and manifest");
+  const pins = [d.baseline.commit, d.candidate.commit, d.linked.commit, d.candidate.commit];
+  const urls = new Set();
+  for (const [i, source] of d.sources.entries()) {
+    exactKeys(source, ["label", "url", "sha256"], "source");
+    requireEvidence(textEvidence(source.label) && typeof source.url === "string" &&
+      PINNED_URL_RE.test(source.url) && source.url.split("/")[6] === pins[i] &&
+      !urls.has(source.url) && hash(source.sha256), "source provenance");
+    urls.add(source.url);
   }
-  for (const s of d.sources) {
-    if (!s || typeof s.url !== "string" || !PINNED_URL_RE.test(s.url)) {
-      throw Error("Unpinned source URL.");
-    }
-    if (typeof s.sha256 !== "string" || !SHA256_RE.test(s.sha256)) {
-      throw Error("Invalid source SHA-256.");
-    }
-  }
+  requireEvidence(d.sources[2].sha256 === d.linked.receipt_sha256, "linked receipt digest");
   return d;
 }
 
+async function verifyEvidenceBytes(bytes, crypto = globalThis.crypto) {
+  // Authenticate raw bytes before parsing. Never trust a digest supplied by
+  // the response itself, nor an equivalent reserialization with different bytes.
+  if (!crypto?.subtle || bytes.byteLength > 65536) throw Error("Evidence integrity checker unavailable.");
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  if (hex !== EXPECTED_EVIDENCE_SHA256) throw Error("Evidence SHA-256 mismatch.");
+  return validateEvidence(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+}
+
+async function loadEvidence(fetchImpl = globalThis.fetch, crypto = globalThis.crypto) {
+  const response = await fetchImpl("/amm-evidence.json", { cache: "no-store", credentials: "omit", redirect: "error" });
+  if (!response.ok) throw Error("Evidence unavailable.");
+  return verifyEvidenceBytes(await response.arrayBuffer(), crypto);
+}
+
+const EVIDENCE_TEXT_IDS = [
+  "baseline-nolog", "candidate-nolog", "bar-base-val", "bar-cand-val",
+  "logged", "paths", "calls", "paths-note", "bench-scope", "comp-base", "comp-cand", "comp-note",
+  "proof-summary", "proof-checked", "proof-uncovered", "proof-breakdown", "proof-boundary",
+];
+const EVIDENCE_LIST_IDS = ["bench-rows", "tradeoffs-list", "sources", "runtime-lanes", "gates-rows"];
+
+function clearEvidence(by) {
+  for (const id of EVIDENCE_TEXT_IDS) {
+    const item = by(id);
+    if (item) item.textContent = "—";
+  }
+  for (const id of EVIDENCE_LIST_IDS) {
+    const item = by(id);
+    if (item) item.replaceChildren();
+  }
+  for (const id of ["bar-base-fill", "bar-cand-fill"]) {
+    const bar = by(id);
+    if (bar) bar.style.width = "0%";
+  }
+  const proofChip = by("proof-chip");
+  if (proofChip) {
+    proofChip.textContent = "EVIDENCE UNAVAILABLE";
+    proofChip.className = "chip bad";
+  }
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { quote, u64, validateEvidence };
+  module.exports = { quote, u64, validateEvidence, verifyEvidenceBytes, loadEvidence, clearEvidence, populateEvidence };
 }
 
 if (typeof document !== "undefined") {
@@ -374,36 +492,49 @@ if (typeof document !== "undefined") {
 
   run();
 
-  // Fail-closed pinned evidence loader
-  (async () => {
+  void populateEvidence(by, document);
+}
+
+// Fail-closed pinned evidence loader used by the actual browser and tests.
+async function populateEvidence(by, doc, fetchImpl = globalThis.fetch, crypto = globalThis.crypto) {
+    const show = (id, value) => {
+      const el = by(id);
+      if (el) el.textContent = value === null || value === undefined ? "—" : String(value);
+    };
     const statusChip = by("evidence-status");
+    clearEvidence(by);
+    statusChip.textContent = "LOADING…";
+    statusChip.className = "chip warn";
+    show("saving", "Loading pinned receipt…");
+    show("snapshot", "Loading pinned snapshot…");
     try {
-      const response = await fetch("/amm-evidence.json", { cache: "no-store", credentials: "omit" });
-      if (!response.ok) throw Error("Evidence unavailable.");
-      const d = validateEvidence(await response.json());
+      const d = await loadEvidence(fetchImpl, crypto);
 
       // Hero metric
       show("baseline-nolog", d.baseline.nolog.toFixed(2));
       show("candidate-nolog", d.candidate.nolog.toFixed(2));
       show("bar-base-val", d.baseline.nolog.toFixed(2));
       show("bar-cand-val", d.candidate.nolog.toFixed(2));
+      by("bar-base-fill").style.width = "100%";
       by("bar-cand-fill").style.width = ((d.candidate.nolog / d.baseline.nolog) * 100).toFixed(2) + "%";
       show("saving", ((1 - d.candidate.nolog / d.baseline.nolog) * 100).toFixed(1) + "% less non-log swap compute (author draft)");
       show("logged", `Logged swap: ${d.baseline.logged.toFixed(2)} → ${d.candidate.logged.toFixed(2)} CU (includes 200 CU for two required logs). Size: ${d.baseline.bytes.toLocaleString("en-US")} → ${d.candidate.bytes.toLocaleString("en-US")} B.`);
 
       // Ladder
       show("paths", `${d.proof.checked} / ${d.proof.total}`);
+      show("paths-note", `Paths kernel-checked; ${d.proof.uncovered} wide-div / length paths test-only`);
       show("calls", `${d.linked.calls} + ${d.linked.private_market_calls}`);
       show("snapshot", `Pinned draft manifest ${d.manifest_sha256.slice(0, 12)}… · ${d.as_of} · Independent review pending.`);
 
       // Benchmarks table
+      show("bench-scope", "100 benchmark swaps + 5 setup calls + 19 fixtures. Non-log CU excludes two required sol_log_64 syscalls (200 CU).");
       const benchRows = by("bench-rows");
       if (benchRows && Array.isArray(d.competitors)) {
         d.competitors.forEach((row, idx) => {
-          const tr = document.createElement("tr");
+          const tr = doc.createElement("tr");
           if (idx === 0) tr.className = "highlight";
           [row.name, row.nolog.toFixed(2), row.logged.toFixed(2), row.bytes.toLocaleString("en-US") + " B", row.abi_note].forEach((val, ci) => {
-            const td = document.createElement("td");
+            const td = doc.createElement("td");
             if (ci >= 1 && ci <= 3) td.className = "num";
             td.textContent = val;
             tr.append(td);
@@ -416,7 +547,7 @@ if (typeof document !== "undefined") {
       const tf = by("tradeoffs-list");
       if (tf && Array.isArray(d.tradeoffs)) {
         for (const item of d.tradeoffs) {
-          const li = document.createElement("li");
+          const li = doc.createElement("li");
           li.textContent = item;
           tf.append(li);
         }
@@ -431,6 +562,7 @@ if (typeof document !== "undefined") {
 
       // Proof details
       show("proof-chip", `${d.proof.checked} / ${d.proof.total} PATHS`);
+      by("proof-chip").className = "chip ok";
       show("proof-summary", `${d.proof.toolchain} kernel check on exact compiled candidate ELF (${d.candidate.elf_sha256.slice(0, 16)}…). ${d.proof.mutants_rejected_by_theorems}/${d.proof.mutants_total} deliberate wrong versions rejected by theorem generation; 10th caught by tests.`);
       show("proof-checked", `${d.proof.checked} / ${d.proof.total} feasible paths`);
       show("proof-uncovered", `${d.proof.uncovered} paths (test-only)`);
@@ -441,12 +573,12 @@ if (typeof document !== "undefined") {
       const srcBox = by("sources");
       if (srcBox) {
         for (const s of d.sources) {
-          const card = document.createElement("div");
+          const card = doc.createElement("div");
           card.className = "source";
-          const link = document.createElement("a");
+          const link = doc.createElement("a");
           link.href = s.url;
           link.textContent = s.label + " ↗";
-          const hash = document.createElement("code");
+          const hash = doc.createElement("code");
           hash.textContent = "SHA-256 " + s.sha256;
           card.append(link, hash);
           srcBox.append(card);
@@ -462,22 +594,22 @@ if (typeof document !== "undefined") {
           no_go: ["NO-GO", "bad"],
         };
         for (const lane of d.runtime_lanes) {
-          const card = document.createElement("div");
+          const card = doc.createElement("div");
           card.className = "lane";
-          const head = document.createElement("div");
+          const head = doc.createElement("div");
           head.className = "lane-head";
-          const title = document.createElement("span");
+          const title = doc.createElement("span");
           title.className = "lane-title";
           title.textContent = lane.title;
           const [bTxt, bCls] = badgeMap[lane.status] || ["UNVERIFIED", "warn"];
-          const chip = document.createElement("span");
+          const chip = doc.createElement("span");
           chip.className = "chip " + bCls;
           chip.textContent = bTxt;
           head.append(title, chip);
-          const scope = document.createElement("div");
+          const scope = doc.createElement("div");
           scope.className = "lane-scope";
           scope.textContent = lane.scope;
-          const body = document.createElement("p");
+          const body = doc.createElement("p");
           body.className = "lane-body";
           body.textContent = lane.summary;
           card.append(head, scope, body);
@@ -495,12 +627,12 @@ if (typeof document !== "undefined") {
           no_go: ["NO-GO", "bad"],
         };
         for (const g of d.gates) {
-          const tr = document.createElement("tr");
-          const td1 = document.createElement("td");
+          const tr = doc.createElement("tr");
+          const td1 = doc.createElement("td");
           td1.textContent = g.name;
-          const td2 = document.createElement("td");
+          const td2 = doc.createElement("td");
           const [txt, cls] = gMap[g.state] || ["PENDING", "warn"];
-          const sp = document.createElement("span");
+          const sp = doc.createElement("span");
           sp.className = "chip " + cls;
           sp.textContent = txt;
           td2.append(sp);
@@ -512,10 +644,12 @@ if (typeof document !== "undefined") {
       statusChip.textContent = "RESEARCH PREVIEW · DRAFT";
       statusChip.className = "chip warn";
     } catch {
+      clearEvidence(by);
       statusChip.textContent = "EVIDENCE UNAVAILABLE";
       statusChip.className = "chip bad";
       show("saving", "Pinned benchmark evidence unavailable; no fallback values shown.");
       show("snapshot", "Evidence failed validation or could not be loaded.");
+      return false;
     }
-  })();
+    return true;
 }

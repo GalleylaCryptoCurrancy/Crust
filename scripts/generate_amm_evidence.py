@@ -6,8 +6,9 @@ commit-pinned source records and SHA-256 digests. Keeps runtime, proof,
 benchmark, validator, oracle, and compiler lanes strictly separated.
 
 Usage:
-    python3 scripts/generate_amm_evidence.py          # write site/amm-evidence.json
-    python3 scripts/generate_amm_evidence.py --check  # verify committed file matches
+    python3 scripts/generate_amm_evidence.py          # verify local pinned sources, write JSON
+    python3 scripts/generate_amm_evidence.py --check  # verify committed file and browser pin
+    python3 scripts/generate_amm_evidence.py --check --verify-sources  # also check local Git blobs
 """
 from __future__ import annotations
 
@@ -15,11 +16,13 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_PATH = ROOT / "site" / "amm-evidence.json"
+BROWSER_PATH = ROOT / "site" / "amm.js"
 
 SCHEMA_ID = "crust/amm-preview-evidence/v1"
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
@@ -266,23 +269,96 @@ def render_json(data: dict) -> str:
     return json.dumps(data, indent=2) + "\n"
 
 
+def validate_browser_pin(raw: bytes) -> None:
+    """Never regenerate the browser trust anchor from an unchecked snapshot."""
+    candidates = re.findall(
+        r'^const EXPECTED_EVIDENCE_SHA256 = "([a-f0-9]{64})";$',
+        BROWSER_PATH.read_text(encoding="utf-8"),
+        flags=re.MULTILINE,
+    )
+    if len(candidates) != 1 or hashlib.sha256(raw).hexdigest() != candidates[0]:
+        raise ValueError("Generated evidence does not match independently pinned browser SHA-256.")
+
+
+def read_pinned_blob(revision: str, path: str) -> bytes:
+    try:
+        return subprocess.check_output(
+            ["git", "show", f"{revision}:{path}"], cwd=ROOT, stderr=subprocess.PIPE,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError(f"Missing pinned source {revision}:{path}; fetch its reviewed ref first.") from exc
+
+
+def verify_pinned_sources(data: dict) -> None:
+    """Read immutable Git blobs from the local object database, without fetching."""
+    validate_payload(data)
+    blobs = []
+    for source in data["sources"]:
+        ref = source["url"].split("/blob/", 1)[1]
+        revision, path = ref.split("/", 1)
+        raw = read_pinned_blob(revision, path)
+        if hashlib.sha256(raw).hexdigest() != source["sha256"]:
+            raise ValueError(f"Pinned source digest mismatch: {revision}:{path}")
+        blobs.append(raw)
+
+    for source, measure in zip(blobs[:2], (data["baseline"], data["candidate"])):
+        receipt = json.loads(source)
+        for displayed, actual in (
+            ("nolog", "swap_mean_nolog_cu"), ("logged", "swap_mean_cu"),
+            ("bytes", "elf_bytes"), ("init_cu", "init_cu"),
+        ):
+            if measure[displayed] != receipt[actual]:
+                raise ValueError(f"Displayed {displayed} does not match pinned receipt.")
+    linked = json.loads(blobs[2])
+    if (data["linked"]["calls"] != len(linked["amm"]["calls"])
+            or data["linked"]["private_market_calls"] != len(linked["price"]["calls"])
+            or data["linked"]["stale_price_limit_seconds"] != int(linked["price"]["limit_seconds"])):
+        raise ValueError("Displayed linked counts or price limit do not match pinned receipt.")
+    if (data["candidate"]["elf_sha256"]
+            != linked["amm"]["files"]["benchmarks/amm-arena/fast/crust_fast_amm.so"]):
+        raise ValueError("Candidate ELF digest does not match the pinned linked receipt.")
+    baseline = data["baseline"]["commit"]
+    candidate = data["candidate"]["commit"]
+    for name, row in zip(("rattle_35110d3c", "pinocchio", "native_rust", "anchor"), data["competitors"][2:]):
+        receipt = json.loads(read_pinned_blob(baseline, f"benchmarks/amm-arena/results/lanes/{name}.json"))
+        for displayed, actual in (
+            ("nolog", "swap_mean_nolog_cu"), ("logged", "swap_mean_cu"), ("bytes", "elf_bytes"),
+        ):
+            if row[displayed] != receipt[actual]:
+                raise ValueError(f"Displayed {name} {displayed} does not match pinned receipt.")
+    for revision, path, measure in (
+        (baseline, "benchmarks/amm-arena/artifacts/crust_optimized_amm.so", data["baseline"]),
+        (candidate, "benchmarks/amm-arena/fast/crust_fast_amm.so", data["candidate"]),
+    ):
+        raw = read_pinned_blob(revision, path)
+        if len(raw) != measure["bytes"] or hashlib.sha256(raw).hexdigest() != measure["elf_sha256"]:
+            raise ValueError(f"ELF identity mismatch: {revision}:{path}")
+    print(f"OK: verified {len(blobs)} cited Git blob digests, four additional competitor receipt rows, "
+          "two exact ELFs, and displayed baseline/candidate/linked fields.")
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="Verify committed JSON matches generator.")
+    parser.add_argument("--verify-sources", action="store_true", help="Verify immutable Git blobs from local objects, before generating/checking.")
     args = parser.parse_args()
-    expected = render_json(build_payload())
+    data = build_payload()
+    expected = render_json(data)
+    validate_browser_pin(expected.encode("utf-8"))
+    if args.verify_sources or not args.check:
+        verify_pinned_sources(data)
     if args.check:
         if not OUT_PATH.exists():
             print(f"MISSING: {OUT_PATH}", file=sys.stderr)
             return 1
-        actual = OUT_PATH.read_text(encoding="utf-8")
+        actual = OUT_PATH.read_bytes()
+        validate_browser_pin(actual)
         validate_payload(json.loads(actual))
-        if actual != expected:
+        if actual != expected.encode("utf-8"):
             print(f"DRIFT: {OUT_PATH} does not match scripts/generate_amm_evidence.py", file=sys.stderr)
             return 1
         print(f"OK: {OUT_PATH} matches deterministic generator (manifest {json.loads(actual)['manifest_sha256'][:16]}...)")
         return 0
-    OUT_PATH.write_text(expected, encoding="utf-8")
+    OUT_PATH.write_bytes(expected.encode("utf-8"))
     print(f"Wrote {OUT_PATH} (manifest {json.loads(expected)['manifest_sha256'][:16]}...)")
     return 0
 
