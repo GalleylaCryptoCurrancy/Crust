@@ -946,13 +946,15 @@
       "title": "Crust Client onboarding and developer experience"
     },
     {
-      "contributor": null,
+      "contributor": "truckmanacompany-stack",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1118",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1118#issuecomment-8226588286"
+      ],
       "reward_sol": 0.25,
       "slot_id": "COMP-EVID-01",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "active_in_progress",
+      "status": "active",
       "title": "Independent compiler-pin and receipt provenance review"
     },
     {
@@ -3050,5 +3052,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-30T01:37:53Z"
+  "snapshot": "2026-12-30T16:00:17Z"
 }

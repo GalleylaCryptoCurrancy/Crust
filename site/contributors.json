@@ -1,6 +1,6 @@
 {
   "schema": "crust/contributor-directory/v1",
-  "snapshot": "2026-12-30T01:37:53Z",
+  "snapshot": "2026-12-30T16:00:17Z",
   "contributors": [
     {
       "github": "0sumTX",
@@ -2488,6 +2488,16 @@
             "https://github.com/Solizardking/Crust/pull/626",
             "https://github.com/Solizardking/Crust/issues/547#issuecomment-8189695958",
             "https://github.com/Solizardking/Crust/issues/547#issuecomment-8076024746"
+          ]
+        },
+        {
+          "slot_id": "COMP-EVID-01",
+          "title": "Independent compiler-pin and receipt provenance review",
+          "issue": "https://github.com/Solizardking/Crust/issues/1118",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/1118#issuecomment-8226588286"
           ]
         }
       ],
