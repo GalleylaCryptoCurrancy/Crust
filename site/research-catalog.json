@@ -2211,6 +2211,16 @@
     },
     {
       "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1237",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-M24-REPLAY-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Independent ARM64 Percolator runtime replay"
+    },
+    {
+      "contributor": null,
       "issue_url": "https://github.com/Solizardking/Crust/issues/1198",
       "references": [],
       "reward_sol": 0.25,
@@ -3052,5 +3062,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-30T16:00:17Z"
+  "snapshot": "2026-12-30T16:31:49Z"
 }
