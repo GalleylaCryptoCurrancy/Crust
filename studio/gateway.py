@@ -2,6 +2,7 @@
 
   crust.trade, www.crust.trade   the website, /SKILL.md, /install.sh and /mcp
   benchmarks.crust.trade         the live benchmark page
+  amm.crust.trade                read-only AMM research preview
   install.crust.trade            the installer script, as plain text
   studio.crust.trade             Crust Studio
   any other host                 Crust Studio, as before
@@ -20,9 +21,11 @@ SITE_ROOT = Path(__file__).resolve().parents[1] / "site"
 RESEARCH_HOSTS = frozenset({"research.crust.trade"})
 MCP_HOSTS = frozenset({"mcp.crust.trade"})
 LANDING_HOSTS = frozenset({"crust.trade", "www.crust.trade"})
+AMM_HOSTS = frozenset({"amm.crust.trade"})
+AMM_FILES = frozenset({"/amm.html", "/amm.js", "/amm.css", "/amm-evidence.json", "/tokens.css", "/brand/favicon.svg", "/brand/crust-logo.svg", "/brand/crust-logomark.svg", "/fonts/inter.woff2", "/fonts/jetbrains-mono.woff2"})
 BENCHMARK_HOSTS = frozenset({"benchmarks.crust.trade"})
 INSTALL_HOSTS = frozenset({"install.crust.trade"})
-SITES = ("studio", "landing", "benchmarks", "install", "mcp", "research")
+SITES = ("studio", "landing", "benchmarks", "install", "mcp", "research", "amm")
 STUDIO_URL = "https://studio.crust.trade/"
 
 TYPES = {
@@ -73,6 +76,8 @@ def site_for(host: str | None) -> str:
         return "mcp"
     if name in LANDING_HOSTS:
         return "landing"
+    if name in AMM_HOSTS:
+        return "amm"
     if name in BENCHMARK_HOSTS:
         return "benchmarks"
     if name in INSTALL_HOSTS:
@@ -135,6 +140,12 @@ def _byte_range(header: str, size: int):
 
 def respond(site: str, path: str, etag: str | None = None, range_header: str | None = None):
     """Return (status, body, headers) for a GET on the website or installer host."""
+    if site == "amm":
+        path = "/amm.html" if path == "/" else path
+        if path not in AMM_FILES:
+            return 404, b"Not found.\n", [("Content-Type", TYPES[".txt"]),
+                                                ("Cache-Control", "no-store"),
+                                                ("Content-Security-Policy", _csp(path))]
     if site == "research" and path == "/":
         path = "/research.html"
     if site == "mcp" and path == "/":
