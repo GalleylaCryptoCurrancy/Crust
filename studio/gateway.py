@@ -93,6 +93,8 @@ def client_key(headers, peer: str) -> str:
     return value[:64] or peer
 
 
+# The perps page also reads the status service, which sends numbers and takes nothing.
+STATUS_PAGES, STATUS_URL = frozenset({"/perps.html"}), "https://crust-stack-status-production.up.railway.app"
 HALL_OF_FAME_PAGES = frozenset({"/index.html", "/contributors.html"})
 
 
@@ -103,6 +105,8 @@ def _csp(path: str) -> str:
         connect += " https://api.github.com https://raw.githubusercontent.com"
     if path in HALL_OF_FAME_PAGES:
         connect += " https://bounty.crust.trade"
+    if path in STATUS_PAGES:
+        connect += " " + STATUS_URL
     img = "'self' data: https://avatars.githubusercontent.com" if path in HALL_OF_FAME_PAGES else "'self' data:"
     frame = "frame-src https://*.e2b.app https://*.e2b.dev; " if path == "/terminal.html" else ""
     return (f"default-src 'none'; {frame}script-src {script}; style-src 'self' 'unsafe-inline'; "

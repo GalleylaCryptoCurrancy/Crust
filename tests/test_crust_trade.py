@@ -227,6 +227,7 @@ class HostRoutingTests(unittest.TestCase):
         self.assertIn("connect-src 'self' https://bounty.crust.trade;", home_csp)
         self.assertIn("img-src 'self' data: https://avatars.githubusercontent.com;", home_csp)
         self.assertIn("connect-src 'self';", self.call("crust.trade", "/start")[2]["Content-Security-Policy"])
+        self.assertIn(f"connect-src 'self' {gateway.STATUS_URL};", self.call("crust.trade", "/perps")[2]["Content-Security-Policy"])
         for host in ("studio.crust.trade", "crust-computer.onrender.com", "crust.trade.evil.example"):
             self.assertIn(b"Crust Studio", self.call(host, "/")[1])
 
