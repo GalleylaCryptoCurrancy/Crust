@@ -949,12 +949,14 @@
       "contributor": "truckmanacompany-stack",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1118",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/1256",
+        "https://github.com/Solizardking/Crust/issues/1118#issuecomment-8234973470",
         "https://github.com/Solizardking/Crust/issues/1118#issuecomment-8226588286"
       ],
       "reward_sol": 0.25,
       "slot_id": "COMP-EVID-01",
-      "stage": "active_in_progress",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Independent compiler-pin and receipt provenance review"
     },
     {
@@ -3082,5 +3084,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-30T18:32:49Z"
+  "snapshot": "2026-12-30T21:18:17Z"
 }
