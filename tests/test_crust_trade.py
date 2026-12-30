@@ -234,7 +234,8 @@ class HostRoutingTests(unittest.TestCase):
         self.assertIn("connect-src 'self';", headers["Content-Security-Policy"])
         self.assertIn("form-action 'none'", headers["Content-Security-Policy"])
         for path in ("/amm.css", "/amm.js", "/amm-evidence.json", "/brand/favicon.svg",
-                     "/fonts/inter.woff2", "/api/health"):
+                     "/brand/crust-logo.svg", "/brand/crust-logomark.svg",
+                     "/fonts/inter.woff2", "/fonts/jetbrains-mono.woff2", "/api/health"):
             self.assertEqual(self.call(host, path)[0], 200)
         for path in ("/api/github/me", "/mcp", "/launchpad.html", "/install.sh", "/index.html"):
             self.assertEqual(self.call(host, path)[0], 404)

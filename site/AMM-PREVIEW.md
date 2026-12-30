@@ -1,22 +1,20 @@
-# AMM research preview
-The static route /amm on crust.trade and dedicated host amm.crust.trade are
-prepared. The dedicated host is read-only and serves only the allowlisted page,
-assets, pinned public evidence snapshot, and the generic health endpoint. The
-existing site Dockerfile also serves /amm.html directly. No DNS or production
-deployment is part of this change.
+# Crust AMM Research Preview (`amm.crust.trade`)
 
-The browser BigInt model mirrors benchmarks/amm-arena/oracle.py for initialized,
-well-formed fictional virtual pool inputs; it does not run sBPF or prove a
-transaction. It cannot connect a wallet or submit a transaction. Benchmark
-data comes from exact author-reported draft PR heads #1258 and #1260; the baseline
-comes from the pinned main revision. The snapshot is static, explicitly labeled
-as such, and the UI fails closed if it cannot load the evidence. No live data is
-fabricated. Future refreshes must verify original receipts and update the pinned
-snapshot after review.
+Read-only proof-aware AMM research console served on isolated host `amm.crust.trade` (and `crust.trade/amm` fallback).
 
-Before deployment: merge after genuine DCO and review, choose the existing
-Crust-hosting service, attach amm.crust.trade there and add only its required DNS
-record after owner approval. Check HTTPS, CSP, host isolation, GET/HEAD, health,
-and all controls. Do not connect wallets or real funds before independent local
-replay, devnet qualification, reviewed program identity and economic/custody
-assessment. The candidate's larger ELF and uncovered paths remain visible.
+## Scope and safety invariants
+- **Read-only static surface**: `studio/gateway.py` serves only the strict `AMM_FILES` allowlist on `amm.crust.trade`.
+- **POST refused**: `studio/__main__.py` returns `404` for every `POST` route on `site == "amm"`.
+- **No wallet / no RPC / no funds**: CSP enforces `connect-src 'self'` and `form-action 'none'`.
+- **Honest evidence lanes**: `site/amm-evidence.json` is deterministically generated and validated by `scripts/generate_amm_evidence.py` with exact 40-hex commit URLs, 64-hex SHA-256 digests, `deployed: false`, `independent_review: false`, `devnet_qualified: false`, and `mainnet_ready: false`.
+
+## Run locally
+```sh
+python3 -B -m studio --host 127.0.0.1 --port 18042 --public --site amm
+```
+
+## Verify locally
+```sh
+python3 scripts/generate_amm_evidence.py --check
+python3 -B -m unittest tests.test_amm_preview tests.test_crust_trade.HostRoutingTests tests.test_crust_trade.SiteFileTests.test_local_links_resolve
+```
