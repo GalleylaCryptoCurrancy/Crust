@@ -142,12 +142,13 @@ async function send(instructions, done) {
       if (status && (status.err || ["confirmed", "finalized"].includes(status.confirmationStatus))) result = status;
     }
     if (result && result.err) throw new Error(words(result.err));
+    if (result) $("first").value = "";
+    await refresh().catch(() => {});
+    draw();
     say(result ? `${done} ` : "No answer yet. It may still go through, so look before you try again. ", result ? "good" : "");
     const link = document.createElement("a");
     link.href = `https://explorer.solana.com/tx/${signature}?cluster=devnet`; link.rel = "noopener"; link.textContent = "See it on the explorer";
     $("message").append(link);
-    if (result) $("first").value = "";
-    await refresh().catch(() => {});
   } catch (error) { say(error.message, "bad"); }
   busy = false; draw();
 }
