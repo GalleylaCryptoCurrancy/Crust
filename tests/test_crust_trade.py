@@ -231,6 +231,26 @@ class HostRoutingTests(unittest.TestCase):
         for host in ("studio.crust.trade", "crust-computer.onrender.com", "crust.trade.evil.example"):
             self.assertIn(b"Crust Studio", self.call(host, "/")[1])
 
+    def test_amm_only_serves_preview(self):
+        host = "amm.crust.trade"
+        status, body, headers = self.call(host, "/")
+        self.assertEqual((status, body), (200, (ROOT / "site/amm-swap.html").read_bytes()))
+        self.assertIn("connect-src 'self' https://api.devnet.solana.com;", headers["Content-Security-Policy"])
+        research = self.call(host, "/research")
+        self.assertEqual(research[:2], (200, (ROOT / "site/amm.html").read_bytes()))
+        self.assertIn("connect-src 'self';", research[2]["Content-Security-Policy"])
+        self.assertIn("form-action 'none'", headers["Content-Security-Policy"])
+        for path in ("/amm-swap.css", "/amm-swap.js", "/amm-chain.js", "/amm-pool.json", "/amm.css", "/amm.js", "/amm-evidence.json", "/brand/favicon.svg",
+                     "/brand/crust-logo.svg", "/brand/crust-logomark.svg",
+                     "/fonts/inter.woff2", "/fonts/jetbrains-mono.woff2", "/api/health"):
+            self.assertEqual(self.call(host, path)[0], 200)
+        for path in ("/api/github/me", "/mcp", "/launchpad.html", "/install.sh", "/index.html"):
+            self.assertEqual(self.call(host, path)[0], 404)
+        for path in ("/mcp", "/api/solana/keygen", "/api/github/webhook"):
+            self.assertEqual(self.call(host, path, "POST", {}, Origin="https://amm.crust.trade")[0], 404)
+        self.assertEqual(self.call("crust.trade", "/amm")[0], 200)
+        self.assertEqual(self.call(host, "/", "HEAD")[1], b"")
+
     def test_claim_redirect(self):
         for host in ("crust.trade", "www.crust.trade"):
             for path in ("/claim", "/claim/"):

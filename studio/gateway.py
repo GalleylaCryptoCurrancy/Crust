@@ -2,6 +2,7 @@
 
   crust.trade, www.crust.trade   the website, /SKILL.md, /install.sh and /mcp
   benchmarks.crust.trade         the live benchmark page
+  amm.crust.trade                read-only AMM research preview
   install.crust.trade            the installer script, as plain text
   studio.crust.trade             Crust Studio
   any other host                 Crust Studio, as before
@@ -20,9 +21,11 @@ SITE_ROOT = Path(__file__).resolve().parents[1] / "site"
 RESEARCH_HOSTS = frozenset({"research.crust.trade"})
 MCP_HOSTS = frozenset({"mcp.crust.trade"})
 LANDING_HOSTS = frozenset({"crust.trade", "www.crust.trade"})
+AMM_HOSTS = frozenset({"amm.crust.trade"})
+AMM_FILES = frozenset({"/amm-swap.html", "/amm-swap.js", "/amm-swap.css", "/amm-chain.js", "/amm-pool.json", "/amm.html", "/amm.js", "/amm.css", "/amm-evidence.json", "/tokens.css", "/brand/favicon.svg", "/brand/crust-logo.svg", "/brand/crust-logomark.svg", "/fonts/inter.woff2", "/fonts/jetbrains-mono.woff2"})
 BENCHMARK_HOSTS = frozenset({"benchmarks.crust.trade"})
 INSTALL_HOSTS = frozenset({"install.crust.trade"})
-SITES = ("studio", "landing", "benchmarks", "install", "mcp", "research")
+SITES = ("studio", "landing", "benchmarks", "install", "mcp", "research", "amm")
 STUDIO_URL = "https://studio.crust.trade/"
 
 TYPES = {
@@ -73,6 +76,8 @@ def site_for(host: str | None) -> str:
         return "mcp"
     if name in LANDING_HOSTS:
         return "landing"
+    if name in AMM_HOSTS:
+        return "amm"
     if name in BENCHMARK_HOSTS:
         return "benchmarks"
     if name in INSTALL_HOSTS:
@@ -107,6 +112,8 @@ def _csp(path: str) -> str:
         connect += " https://bounty.crust.trade"
     if path in STATUS_PAGES:
         connect += " " + STATUS_URL
+    if path == "/amm-swap.html":
+        connect += " https://api.devnet.solana.com"                           # the visitor's browser reads the pool and sends what their wallet signed
     img = "'self' data: https://avatars.githubusercontent.com" if path in HALL_OF_FAME_PAGES else "'self' data:"
     frame = "frame-src https://*.e2b.app https://*.e2b.dev; " if path == "/terminal.html" else ""
     return (f"default-src 'none'; {frame}script-src {script}; style-src 'self' 'unsafe-inline'; "
@@ -139,6 +146,12 @@ def _byte_range(header: str, size: int):
 
 def respond(site: str, path: str, etag: str | None = None, range_header: str | None = None):
     """Return (status, body, headers) for a GET on the website or installer host."""
+    if site == "amm":
+        path = {"/": "/amm-swap.html", "/research": "/amm.html"}.get(path, path)
+        if path not in AMM_FILES:
+            return 404, b"Not found.\n", [("Content-Type", TYPES[".txt"]),
+                                                ("Cache-Control", "no-store"),
+                                                ("Content-Security-Policy", _csp(path))]
     if site == "research" and path == "/":
         path = "/research.html"
     if site == "mcp" and path == "/":
