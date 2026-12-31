@@ -59,7 +59,7 @@ class RegistryTests(Base):
             "crust_oracle_status", "crust_observer_status", "crust_validator_capabilities",
             "crust_launchpad_status", "crust_developer_leaderboard",
         }
-        self.assertEqual(names - M1_AND_EARLIER, {"crust_compiler_info", "crust_launch_discovery"} | EVIDENCE_TOOLS)
+        self.assertEqual(names - M1_AND_EARLIER, {"crust_compiler_info", "crust_launch_discovery", "crust_amm_pool", "crust_amm_quote", "crust_amm_build"} | EVIDENCE_TOOLS)
         specs = {t["name"]: t for t in toolchain.TOOLS}
         for name in ("crust_compiler_info", "crust_launch_discovery"):
             self.assertTrue(specs[name]["annotations"]["readOnlyHint"])

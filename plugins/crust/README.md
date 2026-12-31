@@ -38,6 +38,9 @@
   | `crust_validator_capabilities` | Read-only Crust Bank CV17 syscall and shadow execution evidence (NO-GO for voting; no node control). |
   | `crust_launchpad_status` | Read-only Launchpad evidence separating live devnet site, research `.crust` artifact, and prior mainnet curve (NO-GO mainnet). |
   | `crust_developer_leaderboard` | Read-only public GitHub developer leaderboard from `bounty.crust.trade` with dated snapshot fallback. |
+  | `crust_amm_pool` | Reads the AMM pool on Solana Devnet: reserves, price, addresses and, for a wallet, its balances. Test tokens only, not audited |
+  | `crust_amm_quote` | Quotes a swap there: result, fee, price impact and least result at the slippage |
+  | `crust_amm_build` | Builds an unsigned Devnet transaction for test tokens, a swap, an add or a remove. The caller's own wallet signs and sends it; the server never does |
   | `crust_svm_research_wave` | Lists the five conditional SVM Notes assignments and public evidence links |
   | `crust_bounties` | Lists current open slots or labeled fallback |
   | `crust_contributor_guide` | Returns contributor onboarding, public links and optional human-controlled local wallet guidance |

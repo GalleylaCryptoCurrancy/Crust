@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Crust AMM | Swap test tokens on Devnet</title>
+<meta name="description" content="A constant-product pool on Solana Devnet. Swap test tokens, add liquidity and take it out again, from your own wallet.">
+<link rel="icon" href="/brand/favicon.svg">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/amm-swap.css">
+<script src="/amm-swap.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the swap</a>
+<header class="frame top">
+  <a href="https://crust.trade" aria-label="Crust home"><img src="/brand/crust-logo.svg" alt="Crust" width="119" height="22"></a>
+  <nav aria-label="Main"><a href="/research">Research</a><a href="https://launch.crust.trade">Launchpad</a><button type="button" class="btn" id="connect">Connect wallet</button></nav>
+</header>
+<main id="main" class="frame">
+  <div class="split">
+    <section aria-labelledby="title">
+      <p class="tag">Solana Devnet, test tokens</p>
+      <h1 id="title">Swap on Crust</h1>
+      <p class="lead">A real pool on a test network. Your wallet signs each trade, and the tokens move on Devnet. They have no value.</p>
+      <ol class="steps">
+        <li><b>Set your wallet to Devnet</b> and get a little free Devnet SOL for fees at <a href="https://faucet.solana.com" rel="noopener">faucet.solana.com</a>.</li>
+        <li><b>Take test tokens.</b> <button type="button" class="link" id="tokens">Get 1,000 of each</button></li>
+        <li><b>Swap</b>, or add them to the pool and earn its fee of 0.3%.</li>
+      </ol>
+      <p class="notice"><b>Not audited.</b> Never send real SOL or real tokens here.</p>
+    </section>
+    <section class="card" aria-label="Trade">
+      <div class="tabs" role="tablist" aria-label="What to do">
+        <button type="button" role="tab" id="tab-swap" aria-controls="panel" aria-selected="true">Swap</button>
+        <button type="button" role="tab" id="tab-add" aria-controls="panel" aria-selected="false" tabindex="-1">Add</button>
+        <button type="button" role="tab" id="tab-remove" aria-controls="panel" aria-selected="false" tabindex="-1">Remove</button>
+      </div>
+      <div id="panel" role="tabpanel" aria-labelledby="tab-swap">
+        <div class="box">
+          <div class="row"><label for="first" id="first-label">You pay</label><span id="first-has"></span></div>
+          <div class="row"><input id="first" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="26" aria-describedby="message"><b id="first-token">–</b></div>
+        </div>
+        <button type="button" class="turn" id="turn" aria-label="Turn the direction around">↓</button>
+        <div class="box" id="second-box">
+          <div class="row"><span id="second-label">You get about</span><span id="second-has"></span></div>
+          <div class="row"><output id="second" for="first">0</output><b id="second-token">–</b></div>
+        </div>
+        <dl id="details"></dl>
+        <div class="row slip"><label for="slip">Accept a worse price of up to</label><select id="slip"><option value="10">0.1%</option><option value="50" selected>0.5%</option><option value="100">1%</option><option value="300">3%</option></select></div>
+        <button type="button" class="btn primary wide" id="go" disabled>Loading</button>
+        <p id="message" class="message" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <section class="pool" aria-labelledby="pool-title">
+    <h2 id="pool-title">The pool now</h2>
+    <dl class="facts"><div><dt id="x-name">–</dt><dd id="x">–</dd></div><div><dt id="y-name">–</dt><dd id="y">–</dd></div><div><dt>Price</dt><dd id="price">–</dd></div><div><dt>Your share</dt><dd id="share">–</dd></div></dl>
+    <p id="links" class="links"></p>
+    <ul class="plain">
+      <li>Nobody can take tokens out of the pool except by a swap or with shares of it. There is no administrator and no pause.</li>
+      <li>One key of the project can still replace the program itself.</li>
+      <li>Anybody can take free test tokens, so the price here says nothing about real SOL.</li>
+      <li>Nobody outside the project has reviewed it. Mainnet is a no-go.</li>
+    </ul>
+  </section>
+</main>
+<dialog id="wallets" aria-labelledby="wallets-title"><h2 id="wallets-title">Choose a wallet</h2><div id="wallet-list"></div><form method="dialog"><button class="btn wide">Close</button></form></dialog>
+<footer class="frame"><p>Crust is independent and not affiliated with Solana.</p></footer>
+</body>
+</html>

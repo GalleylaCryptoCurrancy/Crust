@@ -870,7 +870,8 @@ def mcp_handle(message, fetcher=None, token=None, client: str = "local"):
                              "Use crust_targets and crust_example, then crust_check and crust_compile. "
                              "crust_devnet_compare checks a live devnet program against a fresh build. "
                              "The crust_hub tools hold a bot directory and self-reported receipts. "
-                             "Nothing here signs or deploys. A matching hash is not a proof. "
+                             "crust_amm_build prepares an unsigned Devnet trade that the caller's own wallet signs. "
+                             "Nothing here signs, sends a trade or deploys. A matching hash is not a proof. "
                              f"Full guide: {toolchain.SITE}/SKILL.md"),
         })
     if method == "ping":
