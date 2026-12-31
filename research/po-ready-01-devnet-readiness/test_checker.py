@@ -13,6 +13,27 @@ class CheckerTest(unittest.TestCase):
     def test_unpinned_evidence_flagged(self):  # negative control
         d = copy.deepcopy(DOC); d["gates"][1]["evidence"] = ["research/percolator-oracle/m17/README.md"]
         self.assertTrue(any("not pinned" in e for e in checker.check(d)))
+    def test_overall_go_with_blocked_gates_flagged(self):  # negative control
+        d = copy.deepcopy(DOC); d["overall"] = "GO for Devnet"
+        self.assertTrue(any("overall GO inconsistent" in e for e in checker.check(d)))
+    def test_duplicate_gate_flagged(self):  # negative control
+        d = copy.deepcopy(DOC); d["gates"][1]["gate"] = d["gates"][0]["gate"]
+        self.assertTrue(any("duplicate gate" in e for e in checker.check(d)))
+    def test_missing_gate_flagged(self):  # negative control
+        d = copy.deepcopy(DOC); d["gates"] = d["gates"][:-1]
+        self.assertTrue(any("missing gate" in e for e in checker.check(d)))
+    def test_unknown_verdict_flagged(self):  # negative control
+        d = copy.deepcopy(DOC); d["gates"][0]["verdict"] = "MAYBE"
+        self.assertTrue(any("unknown verdict" in e for e in checker.check(d)))
+    def test_changed_source_commit_flagged(self):  # negative control
+        d = copy.deepcopy(DOC); d["pinned_commit"] = "0" * 40
+        self.assertTrue(any("pinned_commit changed" in e for e in checker.check(d)))
+    def test_ready_on_irrelevant_evidence_flagged(self):  # negative control
+        d = copy.deepcopy(DOC)
+        g = next(x for x in d["gates"] if x["gate"] == "ci")
+        g["verdict"] = "READY"; g["blockers"] = []
+        g["evidence"] = ["research/percolator-oracle/m14/market.json"]
+        self.assertTrue(any("irrelevant pinned evidence" in e for e in checker.check(d)))
     def test_no_gate_claims_ready(self):
         self.assertFalse(any(g["verdict"] in checker.READY for g in DOC["gates"]))
 if __name__ == "__main__":

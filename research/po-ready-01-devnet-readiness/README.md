@@ -27,8 +27,10 @@ is flagged mechanically instead of by opinion.
   `61 files and 25 claims hold: failed=2 missing=3 not_run=2 reported=6 reproduced=12`
 - `python3 -m unittest discover -s research/percolator-oracle/m15` → 5 tests OK
 - `python3 research/po-ready-01-devnet-readiness/checker.py` → 10 pins, 5 gates OK
-- `python3 -m unittest discover -s research/po-ready-01-devnet-readiness` → 5 tests OK,
-  incl. negative controls: ready-without-evidence, tampered pin, unpinned evidence.
+- `python3 -m unittest discover -s research/po-ready-01-devnet-readiness` → 11 tests OK,
+  incl. negative controls: ready-without-evidence, tampered pin, unpinned evidence,
+  overall GO with blocked gates, duplicate/missing gate identities, unknown verdict,
+  changed pinned commit, ready on irrelevant pinned evidence only.
 
 ## Limits
 Pins prove the files are the ones reviewed, not that their claims are true. M16 has no
