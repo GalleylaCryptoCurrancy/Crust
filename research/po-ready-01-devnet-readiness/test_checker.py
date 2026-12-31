@@ -34,6 +34,20 @@ class CheckerTest(unittest.TestCase):
         g["verdict"] = "READY"; g["blockers"] = []
         g["evidence"] = ["research/percolator-oracle/m14/market.json"]
         self.assertTrue(any("irrelevant pinned evidence" in e for e in checker.check(d)))
+    def test_relabel_all_ready_clearing_blockers_flagged(self):  # regression
+        d = copy.deepcopy(DOC)
+        for g in d["gates"]:
+            g["verdict"] = "READY"; g["blockers"] = []
+        d["overall"] = "GO for Devnet"
+        errs = checker.check(d)
+        self.assertTrue(any("frozen verdict" in e for e in errs))
+        self.assertTrue(any("frozen overall" in e for e in errs))
+    def test_substituted_pin_flagged(self):  # negative control
+        d = copy.deepcopy(DOC)
+        d["pins"][0] = {"path": "research/percolator-oracle/m15/manifest.py",
+                        "bytes": 3598,
+                        "sha256": "7e578ad9150ea13e1454b38548ebbc497685f82ed200f5f0567e00b2d2f53f0f"}
+        self.assertTrue(any("pin set differs from frozen manifest" in e for e in checker.check(d)))
     def test_no_gate_claims_ready(self):
         self.assertFalse(any(g["verdict"] in checker.READY for g in DOC["gates"]))
 if __name__ == "__main__":
