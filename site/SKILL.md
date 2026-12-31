@@ -80,6 +80,18 @@ Source is limited to 16,384 characters, and check, compile and compare share a l
 
 If a compile is refused, the program is outside the shape that target accepts. Say so. Do not claim Crust compiles arbitrary programs.
 
+### Trade in the test AMM
+
+Solana Devnet and test tokens without value only. The program is not audited and mainnet is NO-GO.
+
+1. `crust_amm_pool` with the wallet's public address. If it has no tokens, `crust_amm_build` with `action: "test_tokens"`. Fees need a little Devnet SOL.
+2. `crust_amm_quote`, for example `{"pay": "tSOL", "amount": "2.5"}`. Show the user the result, the fee and `min_receive`.
+3. `crust_amm_build` with `action: "swap"`, the same order, the wallet's public address and `min_receive` from the quote. Ask the user before you go on, unless they already gave you this wallet to trade with.
+4. Sign `transaction_base64` with the wallet's own signer and send it to `https://api.devnet.solana.com` within about a minute. No signer? Give the user the link `sign_in_browser`; they sign in their own wallet.
+5. Confirm with `getSignatureStatuses` at that node, and with `crust_amm_pool`.
+
+Never send a private key, a seed phrase or a signature to this server; it refuses them. Check a transaction before you sign it: [`agent.py`](https://github.com/Solizardking/Crust/blob/main/research/amm-pool/agent.py) is a complete example that compares every instruction with its own.
+
 ## CLI
 
 Linux or macOS, with Python 3.10 or newer:
@@ -190,6 +202,9 @@ Research tools read the bundled evidence. Bounty tools read the public board whe
 | `crust_bounty_tracks` | Aggregates public slot counts by track family derived from slot ID prefixes |
 | `crust_compiler_info` | Describes compiler targets by kind (fixed lowering, source literal on a fixed ABI, bounded source-driven), hosted compile availability and proof tiers (Z3 compiled-byte checks vs Lean exact-ELF); not a general-purpose SVM compiler; includes Crustium research-prototype status |
 | `crust_launch_discovery` | Read-only discovery for launch.crust.trade and the TEST ONLY fair-launch example: devnet / TEST ONLY / no real funds, mainnet NO-GO; live public listing or labeled snapshot; no signing, wallet or deployment |
+| `crust_amm_pool` | Reads the AMM pool on Solana Devnet: reserves, price, addresses and, for a wallet, its balances. Test tokens only, not audited |
+| `crust_amm_quote` | Quotes a swap there: result, fee, price impact and least result at the slippage |
+| `crust_amm_build` | Builds an unsigned Devnet transaction for test tokens, a swap, an add or a remove. The caller's own wallet signs and sends it; the server never does |
 
 ## Install with MCP guidance
 

@@ -296,9 +296,11 @@ from studio import farm_preview
 from studio import imp_preview
 TOOLS += farm_preview.tools()
 TOOLS += imp_preview.tools()
-from studio import discovery_preview
+from studio import amm_tools, discovery_preview
+TOOLS += amm_tools.tools(_tool)
 TOOL_NAMES = frozenset(t["name"] for t in TOOLS)
-METERED = frozenset({"crust_check", "crust_compile", "crust_devnet_compare", "crust_compute_profile"})
+METERED = frozenset({"crust_check", "crust_compile", "crust_devnet_compare", "crust_compute_profile",
+                     "crust_amm_pool", "crust_amm_quote", "crust_amm_build"})
 
 
 def call_tool(name: str, args: dict) -> dict:
@@ -330,6 +332,8 @@ def call_tool(name: str, args: dict) -> dict:
         return contributor_preview.catalog() if name == "crust_bounties" else contributor_preview.onboarding()
     if name.startswith("crust_farm_"):
         return farm_preview.call(name, args)
+    if name.startswith("crust_amm_"):
+        return amm_tools.call(name, args)
     if name.startswith("crust_imp_"):
         return imp_preview.call(name, args)
     if name == "crust_compiler_info":

@@ -13,7 +13,7 @@ const local = async (method, ...params) => (await (await fetch(node, {method: "P
 
 (async () => {
   const server = http.createServer((request, reply) => {
-    const file = path.join(site, request.url === "/" ? "amm-swap.html" : path.normalize(request.url.split("?")[0]));
+    const file = path.join(site, /^\/(\?|$)/.test(request.url) ? "amm-swap.html" : path.normalize(request.url.split("?")[0]));
     if (request.url === "/amm-pool.json") return reply.writeHead(200, {"content-type": TYPES[".json"]}).end(JSON.stringify(server.config || pool));
     if (!fs.existsSync(file)) return reply.writeHead(404).end();
     reply.writeHead(200, {"content-type": TYPES[path.extname(file)], "content-security-policy": CSP}).end(fs.readFileSync(file));
@@ -21,7 +21,7 @@ const local = async (method, ...params) => (await (await fetch(node, {method: "P
   await new Promise(done => server.once("listening", done));
   const base = `http://127.0.0.1:${server.address().port}/`, browser = await chromium.launch(), crossed = [];
 
-  async function open({wallet = true, refuse = false, upset = null, size = {width: 1280, height: 900}, address} = {}) {
+  async function open({wallet = true, refuse = false, upset = null, size = {width: 1280, height: 900}, address, link = ""} = {}) {
     const context = await browser.newContext({viewport: size, deviceScaleFactor: 2}), page = await context.newPage(), errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", line => { if (line.type() === "error" && !/Failed to load resource/.test(line.text())) errors.push(line.text()); });
@@ -58,7 +58,7 @@ const local = async (method, ...params) => (await (await fetch(node, {method: "P
       }, {address: address || pool.payer, refuse});
     }
     page.errors = errors;
-    await page.goto(base);
+    await page.goto(base + link);
     return page;
   }
   const text = (page, id) => page.locator(`#${id}`).innerText(), message = (page, words) => page.waitForFunction(words => document.getElementById("message").textContent.includes(words), words, {timeout: 40000}).then(() => true, () => false);
@@ -67,6 +67,14 @@ const local = async (method, ...params) => (await (await fetch(node, {method: "P
   const picture = async (page, name) => { if (pictures) await page.screenshot({path: path.join(pictures, `${name}.png`), fullPage: true}); };
 
   await Promise.all([
+    (async () => {
+      for (const [link, amount, first] of [["?pay=tUSD&amount=150", "150", "tUSD"], ["?pay=tSOL&amount=2.5", "2.5", "tSOL"], ["?pay=%3Cb%3E&amount=1e9", "", "tSOL"]]) {
+        const page = await open({link});
+        await page.waitForFunction(() => document.getElementById("x").textContent !== "–");
+        const shown = await page.evaluate(() => [document.getElementById("first").value, document.getElementById("first").closest(":has(b, select, strong, span)").innerText]);
+        check(`a link fills in ${first} ${amount || "nothing"} and asks nothing of the wallet`, shown[0] === amount && shown[1].includes(first) && !page.sent.includes("sendTransaction") && !page.errors.length, JSON.stringify([shown, page.errors]));
+      }
+    })(),
     (async () => {
       const page = await open();
       await page.waitForFunction(() => document.getElementById("x").textContent !== "–");

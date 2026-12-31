@@ -55,7 +55,7 @@ class RegistryTests(Base):
         names = set(toolchain.TOOL_NAMES)
         self.assertTrue(M1_AND_EARLIER <= names)
         self.assertEqual(len(M1_AND_EARLIER), 29)
-        self.assertEqual(names - M1_AND_EARLIER, {"crust_compiler_info", "crust_launch_discovery"})
+        self.assertEqual(names - M1_AND_EARLIER, {"crust_compiler_info", "crust_launch_discovery", "crust_amm_pool", "crust_amm_quote", "crust_amm_build"})
         specs = {t["name"]: t for t in toolchain.TOOLS}
         for name in ("crust_compiler_info", "crust_launch_discovery"):
             self.assertTrue(specs[name]["annotations"]["readOnlyHint"])

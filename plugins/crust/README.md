@@ -33,6 +33,9 @@
   | `crust_bounty_tracks` | Aggregates public slot counts by track family derived from slot ID prefixes |
   | `crust_compiler_info` | Describes compiler targets by kind, hosted compile availability and proof tiers; not a general-purpose SVM compiler; includes Crustium research-prototype status |
   | `crust_launch_discovery` | Read-only launch.crust.trade and TEST ONLY fair-launch discovery: devnet / TEST ONLY / no real funds, mainnet NO-GO; no signing, wallet or deployment |
+  | `crust_amm_pool` | Reads the AMM pool on Solana Devnet: reserves, price, addresses and, for a wallet, its balances. Test tokens only, not audited |
+  | `crust_amm_quote` | Quotes a swap there: result, fee, price impact and least result at the slippage |
+  | `crust_amm_build` | Builds an unsigned Devnet transaction for test tokens, a swap, an add or a remove. The caller's own wallet signs and sends it; the server never does |
   | `crust_svm_research_wave` | Lists the five conditional SVM Notes assignments and public evidence links |
   | `crust_bounties` | Lists current open slots or labeled fallback |
   | `crust_contributor_guide` | Returns contributor onboarding, public links and optional human-controlled local wallet guidance |

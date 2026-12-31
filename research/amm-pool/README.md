@@ -66,3 +66,16 @@ cd .. && pip install -r requirements.txt && python -m unittest test_pool
 ## The page
 
 `site/amm-swap.html` is the front page of amm.crust.trade; the research console moves to `/research`. The visitor's browser talks to Devnet's public node itself. The server sees no wallet, holds no key and signs nothing. Before it asks the wallet to sign, the page checks the network and simulates the trade.
+
+A link such as `https://amm.crust.trade/?pay=tSOL&amount=2.5` fills in a swap. It never presses the button or opens the wallet.
+
+## Agents
+
+The MCP server at `https://crust.trade/mcp` has three tools: `crust_amm_pool`, `crust_amm_quote` and `crust_amm_build`. The last one gives an unsigned transaction. The agent signs with its own wallet and sends it to Devnet itself, or gives a person the link above. `agent.py` does the whole loop and does not trust the server:
+
+```sh
+python agent.py --key devnet-wallet.json test_tokens
+python agent.py --key devnet-wallet.json swap tSOL 2.5
+```
+
+The hosted server needs a Clerk sign-in. With `python3 -m studio` and `--server http://127.0.0.1:8040/mcp` none is needed.

@@ -186,8 +186,13 @@ async function start() {
     if (config.schema !== "crust/amm-pool/v1") throw new Error("The pool's record is unreadable.");
     if (config.network !== "devnet" || config.genesis !== DEVNET) throw new Error("The pool is not on Devnet yet");
     // tSOL first, whatever order the program keeps.
+    const solIsX = config.x.symbol === "tSOL";
     xToY = config.x.symbol === "tSOL"; pool = config;
-    for (const [name, key] of [["Program", pool.program], ["Pool", pool.pool], ["Test SOL", (xToY ? pool.x : pool.y).mint], ["Test USD", (xToY ? pool.y : pool.x).mint]]) {
+    // A link may fill in a swap. The visitor still reads it, presses the button and signs.
+    const asked = new URLSearchParams(location.search);
+    if (["tSOL", "tUSD"].includes(asked.get("pay"))) xToY = pool.x.symbol === asked.get("pay");
+    if (chain.parse(asked.get("amount") || "", 6)) $("first").value = asked.get("amount").trim();
+    for (const [name, key] of [["Program", pool.program], ["Pool", pool.pool], ["Test SOL", (solIsX ? pool.x : pool.y).mint], ["Test USD", (solIsX ? pool.y : pool.x).mint]]) {
       const link = document.createElement("a");
       link.href = `https://explorer.solana.com/address/${key}?cluster=devnet`; link.rel = "noopener"; link.textContent = name;
       $("links").append(link);
