@@ -117,7 +117,7 @@ const local = async (method, ...params) => (await (await fetch(node, {method: "P
       check("a moved price is said, and nothing is signed or sent", await message(page, "price moved further") && !page.sent.includes("sendTransaction"));
       page.upset = body => body.method === "getGenesisHash" ? {json: {jsonrpc: "2.0", id: 1, result: "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"}} : null;
       page.sent.length = 0; await page.click("#go");
-      check("another network is refused before signing", await message(page, "This is not Devnet.") && !page.sent.includes("sendTransaction"));
+      check("another network is refused before signing", await message(page, "RPC node genesis hash does not match Solana Devnet") && !page.sent.includes("simulateTransaction") && !page.sent.includes("sendTransaction"));
       page.upset = () => "down"; await page.click("#go");
       check("no answer from the node", await message(page, "did not answer"));
       page.upset = () => ({status: 429, json: {}}); await page.click("#go");
@@ -140,7 +140,7 @@ const local = async (method, ...params) => (await (await fetch(node, {method: "P
       check("nothing runs off a phone's side", await page.evaluate(() => document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll("body *:not(.skip)")].every(one => one.getBoundingClientRect().right <= 390.5)));
       await picture(page, "amm-swap-phone");
       await page.click("#connect");
-      check("no wallet: the page says what to do", await message(page, "No Solana wallet found"));
+      check("no wallet: the page says what to do", await message(page, "No Solana Devnet wallet found"));
       await page.locator("#tab-swap").focus(); await page.keyboard.press("ArrowRight");
       check("the tabs work with the keyboard", await page.evaluate(() => document.activeElement.id === "tab-add" && document.activeElement.getAttribute("aria-selected") === "true"));
       await page.keyboard.press("Tab"); await page.keyboard.type("5");
